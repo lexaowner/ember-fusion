@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.fuse linguist-language=Lua
+*.setting linguist-language=Lua
+*.jpg binary
+*.png binary
+*.webp binary
+*.mp4 binary

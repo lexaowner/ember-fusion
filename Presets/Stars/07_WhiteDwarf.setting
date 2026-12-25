@@ -1,0 +1,21 @@
+{
+    Tools = ordered() {
+        WhiteDwarf = EmberStar {
+            NameSet = true,
+            Inputs = {
+                Type = Input { Value = 4 },
+                Radius = Input { Value = 0.361 },
+                Seed = Input { Value = 20 },
+                Environment = Input { Value = 2 },
+                SkyPower = Input { Value = 0.78 },
+                Glow = Input { Value = 1.12 },
+                GlowSize = Input { Value = 1.53 },
+                Corona = Input { Value = 0.91 },
+                Flare = Input { Value = 0.61 },
+                Rate = Input { Value = 0.35 }
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "WhiteDwarf"
+}

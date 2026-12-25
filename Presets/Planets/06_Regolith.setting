@@ -1,0 +1,23 @@
+{
+    Tools = ordered() {
+        Regolith = EmberPlanet {
+            NameSet = true,
+            Inputs = {
+                Type = Input { Value = 5 },
+                Radius = Input { Value = 0.312 },
+                Seed = Input { Value = 29 },
+                SunAngle = Input { Value = 142 },
+                SunPhase = Input { Value = 74 },
+                Terrain = Input { Value = 1.26 },
+                Ambient = Input { Value = 0.026 },
+                Spin = Input { Value = 0.21 },
+                Environment = Input { Value = 1 },
+                Sunrise = Input { Value = 0 },
+                Flare = Input { Value = 0 },
+                Rim = Input { Value = 0.09 }
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "Regolith"
+}

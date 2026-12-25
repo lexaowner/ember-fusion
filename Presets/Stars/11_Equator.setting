@@ -1,0 +1,25 @@
+{
+    Tools = ordered() {
+        Equator = EmberStar {
+            NameSet = true,
+            Inputs = {
+                Type = Input { Value = 3 },
+                Environment = Input { Value = 4 },
+                Radius = Input { Value = 0.242 },
+                Tilt = Input { Value = 11 },
+                GridAngle = Input { Value = 8 },
+                GridDensity = Input { Value = 0.62 },
+                SkyPower = Input { Value = 0.18 },
+                Deflection = Input { Value = 0.86 },
+                GlowSize = Input { Value = 1.17 },
+                SkyR = Input { Value = 0.32 },
+                SkyG = Input { Value = 0.59 },
+                SkyB = Input { Value = 1 },
+                Haze = Input { Value = 0.22 },
+                Rate = Input { Value = 0.38 }
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "Equator"
+}

@@ -1,0 +1,36 @@
+{
+    Tools = ordered() {
+        Aurelia = EmberPlanet {
+            NameSet = true,
+            Inputs = {
+                Type = Input { Value = 3 },
+                Radius = Input { Value = 0.291 },
+                Seed = Input { Value = 62 },
+                Orbit = Input { Value = 156 },
+                Tilt = Input { Value = 21 },
+                Roll = Input { Value = -19 },
+                Rings = Input { Value = 0.96 },
+                Inner = Input { Value = 1.26 },
+                Span = Input { Value = 1.18 },
+                SunAngle = Input { Value = 138 },
+                SunPhase = Input { Value = 63 },
+                Power = Input { Value = 1.3 },
+                Ambient = Input { Value = 0.055 },
+                Environment = Input { Value = 2 },
+                SkyPower = Input { Value = 0.5 },
+                Spin = Input { Value = 0.27 },
+                Rate = Input { Value = 0.23 },
+                Cyclone = Input { Value = 1.15 },
+                StormLon = Input { Value = 156 },
+                StormLat = Input { Value = -17 },
+                StormSize = Input { Value = 0.36 },
+                RingGlint = Input { Value = 0.78 },
+                Sunrise = Input { Value = 0.33 },
+                Flare = Input { Value = 0.1 },
+                Aurora = Input { Value = 0 }
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "Aurelia"
+}

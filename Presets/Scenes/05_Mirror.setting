@@ -1,0 +1,26 @@
+{
+    Tools = ordered() {
+        Mirror = EmberHorizon {
+            NameSet = true,
+            Inputs = {
+                Environment = Input { Value = 1 },
+                Elevation = Input { Value = 9 },
+                Roll = Input { Value = -6 },
+                Orbit = Input { Value = 18 },
+                Distance = Input { Value = 12.6 },
+                FrameY = Input { Value = 0.62 },
+                Density = Input { Value = 1.35 },
+                Reflection = Input { Value = 0.68 },
+                PlaneDepth = Input { Value = 1.28 },
+                GridDensity = Input { Value = 0.48 },
+                SkyPower = Input { Value = 0.056 },
+                Roughness = Input { Value = 0.36 },
+                Haze = Input { Value = 1.66 },
+                DiskPower = Input { Value = 1.29 },
+                LowerArc = Input { Value = 0.17 },
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "Mirror"
+}

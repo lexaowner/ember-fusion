@@ -1,0 +1,27 @@
+{
+    Tools = ordered() {
+        Chromosphere = EmberStar {
+            NameSet = true,
+            Inputs = {
+                Type = Input { Value = 0 },
+                Radius = Input { Value = 0.927 },
+                Center = Input { Value = { 0.435, -0.24 } },
+                Power = Input { Value = 1.5 },
+                TintG = Input { Value = 0.762 },
+                TintB = Input { Value = 0.61 },
+                Contrast = Input { Value = 0.94 },
+                FlameHeight = Input { Value = 0.21 },
+                Flames = Input { Value = 1.17 },
+                Thickness = Input { Value = 0.86 },
+                Arcs = Input { Value = 0.26 },
+                Pattern = Input { Value = 4.1 },
+                Glow = Input { Value = 1.14 },
+                Seed = Input { Value = 42 },
+                Spin = Input { Value = 0.038 },
+                Rate = Input { Value = 0.28 }
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "Chromosphere"
+}

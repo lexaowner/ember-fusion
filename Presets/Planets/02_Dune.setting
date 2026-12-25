@@ -1,0 +1,25 @@
+{
+    Tools = ordered() {
+        Dune = EmberPlanet {
+            NameSet = true,
+            Inputs = {
+                Type = Input { Value = 1 },
+                Seed = Input { Value = 25 },
+                SunAngle = Input { Value = 49 },
+                SunPhase = Input { Value = 81 },
+                Ambient = Input { Value = 0.044 },
+                Pattern = Input { Value = 2.92 },
+                Spin = Input { Value = 0.23 },
+                Rate = Input { Value = 0.13 },
+                Environment = Input { Value = 1 },
+                Sunrise = Input { Value = 0.41 },
+                Flare = Input { Value = 0.2 },
+                Mountains = Input { Value = 1.53 },
+                Twilight = Input { Value = 1.13 },
+                CloudDepth = Input { Value = 0.27 }
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "Dune"
+}

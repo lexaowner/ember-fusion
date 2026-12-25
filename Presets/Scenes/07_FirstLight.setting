@@ -1,0 +1,23 @@
+{
+    Tools = ordered() {
+        FirstLight = EmberHorizon {
+            NameSet = true,
+            Inputs = {
+                Environment = Input { Value = 3 },
+                Orbit = Input { Value = 0 },
+                Elevation = Input { Value = 1.5 },
+                Roll = Input { Value = 17 },
+                Distance = Input { Value = 10.29 },
+                FrameY = Input { Value = 0.46 },
+                Density = Input { Value = 0.76 },
+                DiskWidth = Input { Value = 0.68 },
+                EdgeThick = Input { Value = 0.8 },
+                Haze = Input { Value = 0.94 },
+                LowerArc = Input { Value = 0.86 },
+                Flare = Input { Value = 1.02 },
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "FirstLight"
+}

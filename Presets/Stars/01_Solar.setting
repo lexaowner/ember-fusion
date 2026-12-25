@@ -1,0 +1,19 @@
+{
+    Tools = ordered() {
+        Solar = EmberStar {
+            NameSet = true,
+            Inputs = {
+                Type = Input { Value = 0 },
+                Radius = Input { Value = 0.303 },
+                Power = Input { Value = 1.15 },
+                Arcs = Input { Value = 0.45 },
+                Flames = Input { Value = 0.94 },
+                Seed = Input { Value = 7 },
+                Spin = Input { Value = 0.21 },
+                Rate = Input { Value = 0.55 }
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "Solar"
+}

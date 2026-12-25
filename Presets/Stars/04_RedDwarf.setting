@@ -1,0 +1,23 @@
+{
+    Tools = ordered() {
+        RedDwarf = EmberStar {
+            NameSet = true,
+            Inputs = {
+                Type = Input { Value = 1 },
+                Radius = Input { Value = 0.35 },
+                Power = Input { Value = 1.15 },
+                Seed = Input { Value = 33 },
+                Environment = Input { Value = 2 },
+                SkyPower = Input { Value = 0.39 },
+                FlameHeight = Input { Value = 0.36 },
+                Arcs = Input { Value = 0.81 },
+                Flames = Input { Value = 1.36 },
+                Heat = Input { Value = 0.57 },
+                Glow = Input { Value = 1.23 },
+                Rate = Input { Value = 0.55 }
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "RedDwarf"
+}

@@ -1,0 +1,38 @@
+{
+    Tools = ordered() {
+        Tempest = EmberPlanet {
+            NameSet = true,
+            Inputs = {
+                Type = Input { Value = 0 },
+                Seed = Input { Value = 2 },
+                Radius = Input { Value = 0.468 },
+                Center = Input { Value = { 0.47, 0.39 } },
+                Power = Input { Value = 1.13 },
+                Roll = Input { Value = 11 },
+                Orbit = Input { Value = -19 },
+                Tilt = Input { Value = -6 },
+                SunAngle = Input { Value = 98 },
+                SunPhase = Input { Value = 73 },
+                Atmo = Input { Value = 0.92 },
+                Sunrise = Input { Value = 0.51 },
+                Flare = Input { Value = 0.32 },
+                Ocean = Input { Value = 0.78 },
+                OceanGlint = Input { Value = 1.33 },
+                Clouds = Input { Value = 1.05 },
+                Cyclone = Input { Value = 0.84 },
+                StormLon = Input { Value = -24 },
+                StormLat = Input { Value = 8 },
+                StormSize = Input { Value = 0.38 },
+                Bolts = Input { Value = 1.18 },
+                Aurora = Input { Value = 0 },
+                CloudDepth = Input { Value = 0.97 },
+                Environment = Input { Value = 2 },
+                SkyPower = Input { Value = 0.96 },
+                Spin = Input { Value = 0.088 },
+                Rate = Input { Value = 0.21 }
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "Tempest"
+}

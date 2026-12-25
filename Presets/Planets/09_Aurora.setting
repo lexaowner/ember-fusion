@@ -1,0 +1,41 @@
+{
+    Tools = ordered() {
+        Aurora = EmberPlanet {
+            NameSet = true,
+            Inputs = {
+                Type = Input { Value = 0 },
+                Seed = Input { Value = 7 },
+                Radius = Input { Value = 0.362 },
+                Center = Input { Value = { 0.5, 0.481 } },
+                SunPhase = Input { Value = 131 },
+                SunAngle = Input { Value = 26 },
+                Sunrise = Input { Value = 0.44 },
+                Flare = Input { Value = 0.31 },
+                Tilt = Input { Value = 23 },
+                Roll = Input { Value = 19 },
+                Orbit = Input { Value = 28 },
+                Clouds = Input { Value = 0.44 },
+                Night = Input { Value = 1.36 },
+                CityGlow = Input { Value = 0.62 },
+                GridLights = Input { Value = 0.67 },
+                Aurora = Input { Value = 1.23 },
+                AuroraLat = Input { Value = 61 },
+                Curtain = Input { Value = 0.155 },
+                AuroraRate = Input { Value = 1 },
+                Rim = Input { Value = 0.69 },
+                Halo = Input { Value = 0.27 },
+                DarkRim = Input { Value = 0.17 },
+                Ambient = Input { Value = 0.054 },
+                Environment = Input { Value = 2 },
+                SkyPower = Input { Value = 1.37 },
+                SkyR = Input { Value = 0.68 },
+                SkyG = Input { Value = 0.88 },
+                SkyB = Input { Value = 1 },
+                Rate = Input { Value = 0.083 },
+                Spin = Input { Value = 0.23 }
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "Aurora"
+}

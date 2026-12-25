@@ -1,0 +1,24 @@
+{
+    Tools = ordered() {
+        Profile = EmberHorizon {
+            NameSet = true,
+            Inputs = {
+                Orbit = Input { Value = 27 },
+                Elevation = Input { Value = 2.9 },
+                Roll = Input { Value = 0 },
+                Distance = Input { Value = 9.35 },
+                FrameX = Input { Value = 0.325 },
+                FrameY = Input { Value = 0.46 },
+                FlowSpeed = Input { Value = 0.14 },
+                Density = Input { Value = 1.85 },
+                LowerArc = Input { Value = 0.96 },
+                DiskPower = Input { Value = 1.34 },
+                DiskWidth = Input { Value = 1.24 },
+                Flare = Input { Value = 0.42 },
+                RingPower = Input { Value = 1.48 },
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "Profile"
+}

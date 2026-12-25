@@ -1,0 +1,29 @@
+{
+    Tools = ordered() {
+        Borealis = EmberPlanet {
+            NameSet = true,
+            Inputs = {
+                Type = Input { Value = 2 },
+                Seed = Input { Value = 31 },
+                SunPhase = Input { Value = 102 },
+                SunAngle = Input { Value = 124 },
+                Ambient = Input { Value = 0.087 },
+                Atmo = Input { Value = 1.28 },
+                WidthAtmo = Input { Value = 0.065 },
+                Environment = Input { Value = 2 },
+                SkyPower = Input { Value = 0.43 },
+                Rate = Input { Value = 0.07 },
+                Aurora = Input { Value = 1.44 },
+                AuroraLat = Input { Value = 62 },
+                Curtain = Input { Value = 0.137 },
+                Flare = Input { Value = 0.09 },
+                Sunrise = Input { Value = 0.24 },
+                SunTintR = Input { Value = 0.47 },
+                SunTintG = Input { Value = 0.84 },
+                SunTintB = Input { Value = 1 }
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "Borealis"
+}

@@ -1,0 +1,531 @@
+FuRegisterClass("EmberStar", CT_SourceTool, {
+    REGS_Name = "Ember Star", REGS_Category = "Fuses",
+    REGS_OpIconString = "ES5", REGS_OpDescription = "Procedural animated star",
+    REG_TimeVariant = true, REG_NoObjMatCtrls = true, REG_NoMotionBlurCtrls = true,
+    REG_Source_GlobalCtrls = true, REG_Source_SizeCtrls = true,
+    REG_Source_AspectCtrls = true, REG_Source_DepthCtrls = true,
+})
+function Create()
+    local function slider(name, id, value, lo, hi, minValue, maxValue, integer)
+        return self:AddInput(name,id,{
+            LINKID_DataType="Number", INPID_InputControl="SliderControl",
+            INP_Default=value, INP_MinScale=lo, INP_MaxScale=hi,
+            INP_MinAllowed=minValue or lo, INP_MaxAllowed=maxValue or hi,
+            INP_Integer=integer or false
+        })
+    end
+    local function list(name,id,value,options)
+        local tags={LINKID_DataType="Number", INPID_InputControl="ComboControl", INP_Integer=true,INP_Default=value}
+        for _,option in ipairs(options) do table.insert(tags,{CCS_AddString=option}) end
+        return self:AddInput(name,id,tags)
+    end
+    local function color(name,id,group,r,g,b)
+        local function channel(label, suffix, idx, default)
+            return self:AddInput(label,id..suffix,{
+                LINKID_DataType="Number", INPID_InputControl="ColorControl",
+                INP_MinScale=0,INP_MaxScale=1,INP_MinAllowed=0,INP_MaxAllowed=1,INP_Default=default,
+                IC_ControlGroup=group,IC_ControlID=idx,ICS_Name=name
+            })
+        end
+        return channel("Red","R",0,r),channel("Green","G",1,g),channel("Blue","B",2,b)
+    end
+    IType=list("Star type","Type",0,{"Sun","Red dwarf","Red giant","Blue giant","White dwarf","Custom"})
+    ICenter=self:AddInput("Center","Center",{LINKID_DataType="Point", INPID_InputControl="OffsetControl",INPID_PreviewControl="CrosshairControl",INP_DefaultX=0.5,INP_DefaultY=0.5})
+    IRadius=slider("Radius","Radius",0.284,0.003,3)
+    IPower=slider("Brightness","Power",1,0,5)
+    ISeed=slider("Surface seed","Seed",7,0,9999,nil,nil,true)
+    self:BeginControlNest("Rotation and animation","RotationGroup",true)
+    IOrbit=slider("Longitude","Orbit",12,-720,720)
+    ITilt=slider("Latitude","Tilt",8,-90,90)
+    IRoll=slider("Axis roll","Roll",0,-360,360)
+    ICycle=slider("Cycle (frames)","Cycle",480,1,36000,nil,nil,true)
+    ISpin=slider("Rotation speed","Spin",0.24,-4,4)
+    IRate=slider("Plasma speed","Rate",1,-5,5)
+    IPhase=slider("Animation phase","Phase",0,0,1)
+    self:EndControlNest()
+    self:BeginControlNest("Photosphere","PhotosphereGroup",true)
+    ITintR,ITintG,ITintB=color("Tint / custom","Tint",1,1,1,1)
+    IHeat=slider("White highlights","Heat",1,0,3)
+    IPattern=slider("Surface scale","Pattern",4.3,1,20)
+    IContrast=slider("Contrast","Contrast",1,0,2)
+    IWarp=slider("Turbulence","Warp",1,0,2.5)
+    IGrain=slider("Granulation","Grain",1,0,2.5)
+    ISpots=slider("Sunspots","Spots",0.68,0,2)
+    self:EndControlNest()
+    self:BeginControlNest("Flames and prominences","FlamesGroup",true)
+    IFlames=slider("Flame intensity","Flames",0.81,0,4)
+    IFlameHeight=slider("Flame height","FlameHeight",0.225,0.01,1.5)
+    IThickness=slider("Flame thickness","Thickness",1,0.15,2.5)
+    IDensity=slider("Flame density","Density",71,5,240,nil,nil,true)
+    IArcs=slider("Loop intensity","Arcs",0.86,0,4)
+    ICount=slider("Loop sectors","Count",17,3,64,nil,nil,true)
+    self:EndControlNest()
+    self:BeginControlNest("Corona and light","CoronaGroup",true)
+    ICorona=slider("Corona density","Corona",1,0,5)
+    IExtent=slider("Corona radius","Extent",0.72,0.01,4)
+    IRays=slider("Coronal rays","Rays",1,0,2.5)
+    IGlow=slider("Glow density","Glow",0.83,0,4)
+    IGlowSize=slider("Glow radius","GlowSize",0.79,0.01,4)
+    IFlare=slider("Lens flare","Flare",0.22,0,4)
+    self:EndControlNest()
+    self:BeginControlNest("Plane and sky","PlaneGroup",true)
+    IEnvironment=list("Environment","Environment",1,{"Transparent","Black","Stars","Below disk","Disk plane","Perspective"})
+    ISkyR,ISkyG,ISkyB=color("Grid / stars","Sky",4,1,0.88,0.77)
+    ISkyPower=slider("Grid / star light","SkyPower",0.12,0,6)
+    IGridDensity=slider("Grid density","GridDensity",0.56,0.08,3)
+    IGridLine=slider("Line width","GridLine",1,0.1,5)
+    IGridAngle=slider("Grid angle","GridAngle",30,-360,360)
+    IDeflection=slider("Grid / star warp","Deflection",0,0,1)
+    IPlaneDepth=slider("Plane depth","PlaneDepth",1.22,1.01,25)
+    IFloorAngle=slider("Perspective tilt","FloorAngle",18,1,89)
+    IMirror=slider("Reflection","Mirror",0.58,0,1)
+    IRoughness=slider("Surface roughness","Roughness",0.08,0,2)
+    IMirrorMode=list("Mirror mode","MirrorMode",0,{"Reflected camera","Inverted image"})
+    IDistance=slider("Camera distance","Distance",12,2.5,120)
+    IHaze=slider("Haze","Haze",0,0,3)
+    IGap=slider("Reflection offset (v4)","Gap",2.04,1,6)
+    IRatio=slider("Reflection scale (v4)","Ratio",0.9,0.15,1.5)
+    self:EndControlNest()
+    ISampling=list("Sampling","Sampling",0,{"Preview 1x","Fine 4x"})
+    IFlip=list("Vertical axis","Flip",0,{"Fusion","Flip Y"})
+    OutImage=self:AddOutput("Output","Output",{LINKID_DataType="Image",LINK_Main=1})
+end
+ES5Params=[[
+int nx; int ny; int flip; int samples; float px0; float py0; float ac; float asn;
+float px;
+float co;
+float so;
+float ci;
+float si;
+float t;
+float seed;
+float whiteHot;
+float scaleF;
+float warp;
+float gran;
+float spots;
+float rise;
+float widthF;
+float countF;
+float countA;
+float corSize;
+float rays;
+float glow;
+float glowR;
+float flare;
+float contrast;
+float flame;
+float loops;
+float cor;
+float size;
+float power;
+float mode;
+float cr;
+float cg;
+float cb;
+float amount;
+float gridscale;
+float line;
+float lens;
+float plane;
+float mirror;
+float matte;
+float dist;
+float haze;
+float gap;
+float ratio;
+float mirrorStyle;
+float gridrot;
+float floorangle;
+float elev;
+float br;
+float bg;
+float bb;
+float axisC;
+float axisS;
+]]
+ES5Source=[[
+__DEVICE__ float bhSq(float v){return v*v;}
+__DEVICE__ float bhG(float v){return _expf(-v*v);}
+__DEVICE__ float bhSat(float v){return _fminf(1.0f,_fmaxf(0.0f,v));}
+__DEVICE__ float bhS(float v){v=bhSat(v);return v*v*(3.0f-2.0f*v);}
+__DEVICE__ float bhFr(float v){return v-_floorf(v);}
+__DEVICE__ float bhHash(float a, float b){
+    float p=bhFr(a*0.1031f), q=bhFr(b*0.1030f), r=bhFr(a*0.0973f);
+    float d=p*(q+33.33f)+q*(r+33.33f)+r*(p+33.33f);
+    return bhFr((p+q+2.0f*d)*(r+d));
+}
+__DEVICE__ float bhNoise(float a,float b,float period){
+    float u=_floorf(a),v=_floorf(b);
+    float s=bhS(a-u),t=bhS(b-v);
+    u=u-period*_floorf(u/period);
+    float w=(u+1.0f>=period)?0.0f:u+1.0f;
+    return ((1.0f-s)*bhHash(u,v)+s*bhHash(w,v))*(1.0f-t)+((1.0f-s)*bhHash(u,v+1.0f)+s*bhHash(w,v+1.0f))*t-0.5f;
+}
+__DEVICE__ float bhStars(float x,float y,float den,float aa,float seed){
+    x*=den;y*=den;
+    float ix=_floorf(x),iy=_floorf(y);
+    float n=bhHash(ix+seed,iy+8.0f);
+    if(n<0.69f)return 0.0f;
+    float dx=bhFr(x)-0.16f-0.68f*bhHash(ix+13.0f,iy+seed);
+    float dy=bhFr(y)-0.16f-0.68f*bhHash(ix+seed,iy+19.0f);
+    float ss=(0.24f+0.72f*bhSq((n-0.69f)*3.2258f))*0.00031f*den;
+    float area=ss*ss+bhSq(aa*den*0.83f);
+    float d=(dx*dx+dy*dy)/area;
+    return (0.22f+5.4f*bhSq((n-0.69f)*3.2258f))*(1.9f*_expf(-d)+0.074f*_expf(-0.067f*d))*ss*ss/area;
+}
+__DEVICE__ float emSoftMin(float a,float b,float k){
+    float h=_fmaxf(k-_fabs(a-b),0.0f);
+    return _fminf(a,b)-h*h*0.25f/k;
+}
+__DEVICE__ float emBand(float u,float footprint,float thick){
+    float a=_fabs(bhFr(u+0.5f)-0.5f);
+    float width=0.002f*thick+footprint*0.66f;
+    return (bhG(a/width)+0.11f*bhG(a/(width*2.8f)))*bhS((0.15f-footprint)*10.0f);
+}
+__DEVICE__ float mx(float a,float b,float f){return a+(b-a)*f;}
+__DEVICE__ float v3n(float x,float y,float z){
+    float a=_floorf(x),b=_floorf(y),c=_floorf(z);
+    float u=bhS(x-a),v=bhS(y-b),w=bhS(z-c);
+    float j=a+c*37.0f,k=b+c*19.0f;
+    float lo=mx(mx(bhHash(j,k),bhHash(j+1.0f,k),u),mx(bhHash(j,k+1.0f),bhHash(j+1.0f,k+1.0f),u),v);
+    j+=37.0f;k+=19.0f;
+    float hi=mx(mx(bhHash(j,k),bhHash(j+1.0f,k),u),mx(bhHash(j,k+1.0f),bhHash(j+1.0f,k+1.0f),u),v);
+    return mx(lo,hi,w)-0.5f;
+}
+// Rotation between octaves prevents polar pinches and axis-aligned ridges.
+__DEVICE__ float fb(float x,float y,float z,int oct){
+    float f=0.0f,wt=1.0f;
+    for(int k=0;k<oct;k++){
+        f+=wt*v3n(x,y,z);
+        float u=1.624f*y+1.218f*z+5.31f;
+        float v=-1.624f*x+0.731f*y-0.9744f*z+23.13f;
+        z=-1.218f*x-0.9744f*y+1.2992f*z+7.917f;
+        x=u;y=v;wt*=0.535f;
+    }
+    return f;
+}
+__DEVICE__ float skyDots(float x,float y,float px,float amount){
+    if(amount<=0.0f) return 0.0f;
+    return amount*(bhStars(x,y,34.0f,px,39.0f)+0.43f*bhStars(x,y,73.0f,px,66.0f));
+}
+// Eruptions use closed angular noise fields. Rise, twist and decay are driven by cycle phase.
+__DEVICE__ float arches(float a,float alt,float t,float count,float seed,float thickness){
+    float u=a*count+seed;
+    float cell=_floorf(u);
+    cell-=count*_floorf(cell/count);
+    float dice=bhHash(cell,seed+61.0f);
+    float life=0.5f+0.5f*_sinf(t*6.2831853f+41.3f*dice);
+    float h=(0.29f+0.83f*dice)*(0.44f+0.68f*life);
+    float side=(bhFr(u)-0.5f)*2.0f;
+    float X=(side+0.18f*alt*_sinf(dice*54.0f+t*6.283185f))/(0.28f+0.28f*dice);
+    float Y=alt/h;
+    float d=_sqrtf(X*X+Y*Y)-1.0f;
+    float curve=bhG(d/(0.053f*thickness))+0.39f*bhG((d+0.18f)/(0.032f*thickness))+0.42f*bhG(d/(0.24f*thickness));
+    return curve*bhS((life-0.26f)*1.6f)*bhS((dice-0.27f)*2.7f)*bhS((1.0f-_fabs(side))*4.0f);
+}
+__DEVICE__ float starField(float x,float y,float px,float co,float so,float ci,float si,float t,float seed,float whiteHot,float scaleF,float warp,float gran,float spots,float rise,float widthF,float countF,float countA,float corSize,float rays,float glow,float glowR,float flare,float contrast,float flame,float loops,float cor,float size,float power,float mode,float cr,float cg,float cb){
+    float rr=_sqrtf(x*x+y*y+1.e-10f),d=rr-1.0f;
+    float rim=bhS(0.5f-d/px);
+    float flux=0.0f;
+    float ct=_cosf(6.2831853f*t),st=_sinf(6.2831853f*t);
+    if(rim>0.0f){
+        float z=_sqrtf(_fmaxf(0.0f,1.0f-rr*rr));
+        float ny=y*ci+z*si,nz=z*ci-y*si;
+        float u=(x*co+nz*so)*scaleF+seed;
+        float v=ny*scaleF-9.43f,w=(nz*co-x*so)*scaleF+23.51f;
+        float q=fb(u+ct*0.42f,v,w+st*0.42f,4);
+        float j=fb(v+24.74f,w+ct*0.42f,u+st*0.42f,4);
+        float a=u+warp*(1.11f*q+0.27f*j);
+        float b=v+warp*(1.23f*j-0.17f*q);
+        float c=w+warp*(0.76f*q-0.58f*j);
+        float large=fb(a+0.63f*ct,b+0.53f*st,c,5);
+        float shear=fb(2.51f*a,2.51f*b+2.5f*large,2.51f*c+ct,4);
+        float cells=fb(8.2f*a+2.4f*shear,8.2f*b+3.3f*large,8.2f*c+st,4);
+        float grain=fb(37.5f*u+6.3f*large,37.5f*v,37.5f*w+5.0f*shear,3);
+        float thread=bhG((cells+0.06f)*9.0f);
+        float temp=contrast*(0.96f*large+0.39f*q+0.70f*shear+gran*(0.61f*cells+0.55f*grain+0.29f*(thread-0.28f)));
+        float dark=bhS((-q-0.23f)*5.3f)*bhS((-large-0.035f)*6.5f);
+        flux=rim*(0.76f+0.24f*z)*_expf(temp*1.63f)*(1.0f-bhSat(spots*dark*0.85f));
+    }
+    float high=_fmaxf(d,0.0f);
+    if(d> -0.28f && d<2.1f*rise+0.24f){
+        float u=_atan2f(y,x)*0.159154943f+seed*0.17f;
+        float h=d/rise;
+        float m=bhNoise(u*13.0f+0.55f*ct,h*1.61f+29.74f+st*0.6f,13.0f);
+        float n=bhNoise(31.0f*u+1.1f*m+ct,h*2.75f+43.1f+st,31.0f);
+        float curl=warp*(0.73f*m+0.37f*n);
+        float v=u+0.044f*curl*(0.63f+h);
+        float alt=h-0.32f*curl;
+        float base=bhNoise(countF*v,alt*2.1f+13.67f+0.8f*ct,countF);
+        float twist=bhNoise(2.0f*countF*v+2.1f*base,alt*4.8f+9.5f+st,2.0f*countF);
+        float fr=bhNoise(5.0f*countF*v+twist*2.6f,alt*7.9f+3.0f*base+ct,5.0f*countF);
+        float wisps=bhNoise(12.0f*countF*v+2.6f*fr,alt*18.1f+2.1f*twist+st,12.0f*countF);
+        float k=0.66f*m+0.58f*n+base+0.65f*twist+0.54f*fr+0.36f*wisps;
+        float env=bhS((d+0.28f)*4.9f)*bhS((2.05f-h)*2.0f);
+        float tongue=_expf(-_fabs(h-0.068f)*5.2f/widthF+2.31f*k);
+        float arcs=arches(u+0.004f*k,h-0.052f*k,t,countA,seed+2.13f,widthF);
+        arcs+=0.59f*arches(u-0.0028f*k,h*1.35f+0.046f*k,t,countA+7.0f,seed+30.36f,widthF);
+        flux+=env*(tongue*flame+loops*arcs*_expf(1.2f*k)*bhS(0.8f+6.0f*h));
+    }
+    float a=_atan2f(y,x)*0.159154943f+seed*0.17f;
+    float ray=bhNoise(a*18.0f+ct*0.23f,8.61f+st*0.34f+high,18.0f);
+    float ray2=bhNoise(a*104.0f+ray,high*1.7f+12.72f+ct*0.36f,104.0f);
+    float crown=_expf(-high*4.9f/corSize+(1.93f*ray+1.01f*ray2)*rays);
+    flux+=cor*0.38f*crown*bhS((d+0.12f)*10.0f);
+    flux+=glow*(0.38f*_expf(-_fabs(d)*5.8f/glowR)+0.126f*_expf(-high*1.87f/glowR)+0.03f*bhG(rr/(glowR*2.76f)));
+    flux+=flare*0.089f*bhG(y*9.0f)*bhG(x*0.41f);
+    return flux;
+}
+__DEVICE__ float4 materialStar(float x,float y,float px,float co,float so,float ci,float si,float t,float seed,float whiteHot,float scaleF,float warp,float gran,float spots,float rise,float widthF,float countF,float countA,float corSize,float rays,float glow,float glowR,float flare,float contrast,float flame,float loops,float cor,float size,float power,float mode,float cr,float cg,float cb){
+    float rr=_sqrtf(x*x+y*y);
+    float f=starField(x,y,px,co,so,ci,si,t,seed,whiteHot,scaleF,warp,gran,spots,rise,widthF,countF,countA,corSize,rays,glow,glowR,flare,contrast,flame,loops,cor,size,power,mode,cr,cg,cb);
+    float sky=0.0f;
+    float occ=bhS(0.5f+(rr-1.0f)/px);
+    f*=power;
+    float white=whiteHot*0.082f*f*f;
+    float red=1.0f-_expf(-cr*f-white-sky);
+    float green=1.0f-_expf(-cg*f-white-sky*0.96f);
+    float blue=1.0f-_expf(-cb*f-white-sky*0.93f);
+    float alpha=mode<0.5f?_fmaxf(1.0f-occ,_fmaxf(red,_fmaxf(green,blue))):1.0f;
+    return to_float4(red,green,blue,alpha);
+}
+
+__DEVICE__ float4 renderStar(float x,float y,float px,float co,float so,float ci,float si,float t,float seed,float whiteHot,float scaleF,float warp,float gran,float spots,float rise,float widthF,float countF,float countA,float corSize,float rays,float glow,float glowR,float flare,float contrast,float flame,float loops,float cor,float size,float power,float mode,float cr,float cg,float cb,float amount,float gridscale,float line,float lens,float plane,float mirror,float matte,float dist,float haze,float gap,float ratio,float mirrorStyle,float gridrot,float floorangle,float elev,float br,float bg,float bb,float axisC,float axisS){
+    // Work in screen space so that spinning the body doesn't move the grid.
+    float rad=_sqrtf(x*x+y*y+1.e-8f);
+    float ground=0.f,stars=0.f,reflection=0.f,inc=0.f,mx0=0.f,my0=0.f;
+    float ca=_cosf(gridrot),sa=_sinf(gridrot);
+    float baseEl=mode>4.5f?floorangle:elev;
+    float planeH=(mode>3.5f && mode<4.5f)?0.f:plane;
+    float se=_sinf(baseEl),ce=_cosf(baseEl);
+    float camZ=dist*se+planeH,down=dist*se-y*ce;
+    float sight=0.f;
+    if(mode>2.5f && down*camZ>0.000001f){
+        float k=camZ/down;
+        float xx=x*k,zz=(1.f-k)*dist*ce-k*y*se;
+        float d2=xx*xx+zz*zz;
+        float soften=1.f-0.27f*lens/(0.65f+d2*0.14f);
+        float gu=gridscale*(ca*xx+sa*zz)*soften;
+        float gv=gridscale*(ca*zz-sa*xx)*soften;
+        float aa=px*gridscale*k;
+        float da=aa*dist/_fmaxf(_fabs(down),0.001f);
+        float aw=_sqrtf(bhSq(aa*ca)+bhSq(da*sa));
+        float bw=_sqrtf(bhSq(aa*sa)+bhSq(da*ca));
+        float grid=emBand(gu,aw,line)+emBand(gv,bw,line);
+        grid+=0.48f*(emBand(gu*0.25f,aw*0.25f,line*0.31f)+emBand(gv*0.25f,bw*0.25f,line*0.31f));
+        sight=bhS(_fabs(down)*1.1f)*bhS(_fabs(camZ)*2.5f);
+        ground=grid*amount*sight/(1.f+.0016f*d2);
+        if(mirror>.0001f && planeH>0.f && camZ>0.f){
+            float beta=_atan2f(dist*se+2.f*planeH,dist*ce);
+            inc=beta-baseEl;
+            float sn=_sinf(inc),cs=_cosf(inc);
+            float distanceM=_sqrtf(dist*dist+4.f*planeH*camZ);
+            float denom=_fmaxf(.01f,dist*cs-y*sn);
+            mx0=x*distanceM/denom;
+            my0=(dist*sn+y*cs)*distanceM/denom;
+            my0=(my0+gap-2.04f)*.9f/ratio;
+            if(mirrorStyle>.5f){my0=-my0;inc=0.f;}
+            float md=_sqrtf(mx0*mx0+my0*my0);
+            reflection=mirror*sight*bhS((6.5f-md)*1.5f);
+        }
+    }
+    if(mode>1.5f && mode<2.5f && amount>0.f){
+        float r=_fmaxf(rad-.78f,.085f);
+        float bend=1.f-lens*.26f/(r*rad+.04f);
+        float scaleSky=size*(.32f+.012f*dist);
+        float u=(ca*x+sa*y)*bend*scaleSky+4.21f;
+        float v=(ca*y-sa*x)*bend*scaleSky+2.41f+baseEl*.28f;
+        float ab=px*scaleSky*(1.f+lens*.29f/(r*r));
+        stars=amount*(.47f*bhStars(u,v,38.f,ab,53.1f)+.14f*bhStars(u,v,84.f,ab,12.4f));
+    }
+    float4 primary=to_float4(0.f,0.f,0.f,0.f);
+    float mr=0.f,mg=0.f,mb=0.f;
+    int steps=matte<.015f?1:4;
+    int extra=reflection>0.f?steps:0;
+    // Both passes use the same material, including animated rings, cloud cover and emissions.
+    for(int pass=0;pass<=extra;pass++){
+        float amt=pass==0?0.f:inc;
+        float u=(float)(pass-1);
+        float smear=matte*(.034f+.042f*_fabs(my0));
+        float sx=pass==0?x:mx0+smear*_cosf(2.39996f*u)*u*.32f;
+        float sy=pass==0?y:my0+smear*_sinf(2.39996f*u)*u*.7f;
+        float ax=sx*axisC-sy*axisS,ay=sy*axisC+sx*axisS;
+        float rc=_cosf(amt),rs=_sinf(amt);
+        
+        float4 col=materialStar(ax,ay,px,co,so,ci*rc-si*rs,si*rc+ci*rs,t,seed,whiteHot,scaleF,warp,gran,spots,rise,widthF,countF,countA,corSize,rays,glow,glowR,flare,contrast,flame,loops,cor,size,power,0.f,cr,cg,cb);
+        if(pass==0){primary=col;if(col.w>=.99999f)break;}
+        else {mr+=col.x;mg+=col.y;mb+=col.z;}
+    }
+    if(mode<.5f) return primary;
+    float through=1.f-primary.w;
+    float fade=reflection/(float)steps;
+    float fog=haze*(.028f+.069f*bhG(rad*.45f)+.019f*bhG(y*.58f))*(1.f+.22f*bhNoise(.68f*x+9.4f,y*.87f+21.7f,64.f));
+    float bgv=ground+stars+fog;
+    float red=primary.x+through*(1.f-_expf(-br*bgv-1.12f*mr*fade));
+    float green=primary.y+through*(1.f-_expf(-bg*bgv-1.12f*mg*fade));
+    float blue=primary.z+through*(1.f-_expf(-bb*bgv-1.12f*mb*fade));
+    return to_float4(red,green,blue,1.f);
+}
+
+__KERNEL__ void EmberStarKernel(__CONSTANTREF__ ES5Params *p, __TEXTURE2D_WRITE__ dst){
+    DEFINE_KERNEL_ITERATORS_XY(x,y)
+    if(x<p->nx && y<p->ny){
+        float u=(float)x+0.5f-p->px0;
+        float v=(p->flip>0?(float)(p->ny-1-y):(float)y)+0.5f-p->py0;
+        float4 result=to_float4(0.f,0.f,0.f,0.f);
+        for(int i=0;i<p->samples;i++){
+            float dx=(u+(p->samples==1?0.f:((i==0||i==2)?-0.25f:0.25f)))*p->px;
+            float dy=(v+(p->samples==1?0.f:(i<2?-0.25f:0.25f)))*p->px;
+            result+=renderStar(dx,dy,
+                p->px,
+                p->co,
+                p->so,
+                p->ci,
+                p->si,
+                p->t,
+                p->seed,
+                p->whiteHot,
+                p->scaleF,
+                p->warp,
+                p->gran,
+                p->spots,
+                p->rise,
+                p->widthF,
+                p->countF,
+                p->countA,
+                p->corSize,
+                p->rays,
+                p->glow,
+                p->glowR,
+                p->flare,
+                p->contrast,
+                p->flame,
+                p->loops,
+                p->cor,
+                p->size,
+                p->power,
+                p->mode,
+                p->cr,
+                p->cg,
+                p->cb,
+                p->amount,
+                p->gridscale,
+                p->line,
+                p->lens,
+                p->plane,
+                p->mirror,
+                p->matte,
+                p->dist,
+                p->haze,
+                p->gap,
+                p->ratio,
+                p->mirrorStyle,
+                p->gridrot,
+                p->floorangle,
+                p->elev,
+                p->br,
+                p->bg,
+                p->bb,
+                p->axisC,
+                p->axisS);
+        }
+        result*=1.0f/(float)p->samples;
+        _tex2DVec4Write(dst,x,y,result);
+    }
+}
+]]
+function Process(req)
+    local function val(i) return i:GetValue(req).Value end
+    local scale=math.max(1,Scale or 1)
+    local attrs={
+        IMG_Document=self.Comp, IMG_Width=math.max(1,math.floor(Width/scale)),
+        IMG_Height=math.max(1,math.floor(Height/scale)),
+        IMG_XScale=XAspect, IMG_YScale=YAspect,
+        IMAT_OriginalWidth=Width, IMAT_OriginalHeight=Height,
+        IMG_Quality=not req:IsQuick(),IMG_MotionBlurQuality=not req:IsNoMotionBlur()
+    }
+    if not req:IsStampOnly() then attrs.IMG_ProxyScale=1 end
+    if SourceDepth and SourceDepth~=0 then attrs.IMG_Depth=SourceDepth end
+    local image=Image(attrs)
+    local node=DVIPComputeNode(req,"EmberStarKernel",ES5Source,"ES5Params",ES5Params)
+    if not (image and node) then OutImage:Set(req,nil) return end
+    local p=node:GetParamBlock(ES5Params)
+    local w,h=image.DataWindow:Width(),image.DataWindow:Height()
+    p.nx,p.ny=w,h
+    local seconds=(req.Time or 0)/math.max(val(ICycle),1)
+    local phase=val(IPhase)
+    local az=2*math.pi*((val(IOrbit)/360+seconds*val(ISpin)+phase)%1)
+    local tilt=math.rad(val(ITilt))
+    local roll=math.rad(val(IRoll))
+    local pt=ICenter:GetValue(req)
+    local kind=math.floor(val(IType)+0.5)
+    local radius=math.max(val(IRadius),0.003)
+    p.px0,p.py0=pt.X*w,pt.Y*h
+    p.ac,p.asn=math.cos(roll),math.sin(roll)
+    p.samples=val(ISampling)>0 and 4 or 1
+    p.flip=val(IFlip)>0 and 1 or 0
+    -- R,G,B, relative radius, heat, contrast, flames, loops, corona
+    local types={{1.85,0.585,0.062,1,1.05,1,1,1,1},
+      {1.94,0.175,0.03,0.59,0.81,1.26,1.16,1.52,0.62},
+      {1.84,0.29,0.047,1.32,0.89,1.23,0.72,0.68,1.4},
+      {0.175,0.64,1.95,1.17,1.55,0.75,0.62,0.37,1.38},
+      {0.63,0.93,1.68,0.37,2.42,0.43,0.13,0.08,0.41},
+      {1.85,1.85,1.85,1,1,1,1,1,1}}
+    local spec=types[kind+1] or types[1]
+    radius=radius*spec[4]
+    p.px=1/(h*radius)
+    p.co=math.cos(az)
+    p.so=math.sin(az)
+    p.ci=math.cos(tilt)
+    p.si=math.sin(tilt)
+    p.t=(seconds*val(IRate)+phase)%1
+    p.seed=(val(ISeed)*0.61803398875)%31
+    p.whiteHot=val(IHeat)
+    p.scaleF=val(IPattern)
+    p.warp=val(IWarp)
+    p.gran=val(IGrain)
+    p.spots=val(ISpots)
+    p.rise=val(IFlameHeight)
+    p.widthF=val(IThickness)
+    p.countF=val(IDensity)
+    p.countA=val(ICount)
+    p.corSize=val(IExtent)
+    p.rays=val(IRays)
+    p.glow=val(IGlow)
+    p.glowR=val(IGlowSize)
+    p.flare=val(IFlare)
+    p.contrast=val(IContrast)*spec[6]
+    p.flame=val(IFlames)*spec[7]
+    p.loops=val(IArcs)*spec[8]
+    p.cor=val(ICorona)*spec[9]
+    p.size=radius
+    p.power=val(IPower)*spec[5]
+    p.mode=val(IEnvironment)
+    p.cr=val(ITintR)*spec[1]
+    p.cg=val(ITintG)*spec[2]
+    p.cb=val(ITintB)*spec[3]
+    p.amount=val(ISkyPower)
+    p.gridscale=val(IGridDensity)
+    p.line=val(IGridLine)
+    p.lens=val(IDeflection)
+    p.plane=val(IPlaneDepth)
+    p.mirror=val(IMirror)
+    p.matte=val(IRoughness)
+    p.dist=val(IDistance)
+    p.haze=val(IHaze)
+    p.gap=val(IGap)
+    p.ratio=val(IRatio)
+    p.mirrorStyle=val(IMirrorMode)
+    p.gridrot=math.rad(val(IGridAngle))
+    p.floorangle=math.rad(val(IFloorAngle))
+    p.elev=tilt
+    p.br=val(ISkyR)
+    p.bg=val(ISkyG)
+    p.bb=val(ISkyB)
+    p.axisC=math.cos(roll)
+    p.axisS=math.sin(roll)
+    node:SetParamBlock(p)
+    node:AddOutput("dst",image)
+    if node:RunSession(req) then OutImage:Set(req,image) else OutImage:Set(req,nil) end
+end

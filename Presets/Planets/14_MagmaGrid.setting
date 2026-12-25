@@ -1,0 +1,44 @@
+{
+    Tools = ordered() {
+        MagmaGrid = EmberPlanet {
+            NameSet = true,
+            Inputs = {
+                Type = Input { Value = 4 },
+                Seed = Input { Value = 46 },
+                Radius = Input { Value = 0.194 },
+                Center = Input { Value = { 0.5, 0.65 } },
+                SunPhase = Input { Value = 123 },
+                Tilt = Input { Value = 12 },
+                Roll = Input { Value = 0 },
+                SunAngle = Input { Value = 35 },
+                Sunrise = Input { Value = 0.44 },
+                SunTintG = Input { Value = 0.21 },
+                SunTintB = Input { Value = 0.044 },
+                Flare = Input { Value = 0.24 },
+                LavaGlow = Input { Value = 1.42 },
+                Night = Input { Value = 1.31 },
+                Clouds = Input { Value = 0.27 },
+                Atmo = Input { Value = 1.41 },
+                Halo = Input { Value = 0.33 },
+                Rim = Input { Value = 0.95 },
+                Environment = Input { Value = 5 },
+                FloorAngle = Input { Value = 19 },
+                SkyPower = Input { Value = 0.154 },
+                GridDensity = Input { Value = 0.92 },
+                GridAngle = Input { Value = 29 },
+                PlaneDepth = Input { Value = 1.13 },
+                Reflection = Input { Value = 0.82 },
+                Roughness = Input { Value = 0.51 },
+                MirrorMode = Input { Value = 0 },
+                SkyR = Input { Value = 1 },
+                SkyG = Input { Value = 0.39 },
+                SkyB = Input { Value = 0.14 },
+                Haze = Input { Value = 0.36 },
+                Rate = Input { Value = 0.31 },
+                Spin = Input { Value = 0.16 }
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "MagmaGrid"
+}

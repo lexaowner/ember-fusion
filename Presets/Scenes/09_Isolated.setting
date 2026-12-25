@@ -1,0 +1,19 @@
+{
+    Tools = ordered() {
+        Isolated = EmberHorizon {
+            NameSet = true,
+            Inputs = {
+                Environment = Input { Value = 5 },
+                Elevation = Input { Value = 7 },
+                Roll = Input { Value = -8 },
+                Orbit = Input { Value = 40 },
+                Distance = Input { Value = 10 },
+                DiskPower = Input { Value = 1.35 },
+                Density = Input { Value = 1.4 },
+                LowerArc = Input { Value = 0.22 },
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "Isolated"
+}

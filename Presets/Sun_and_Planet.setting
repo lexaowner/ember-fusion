@@ -1,0 +1,72 @@
+{
+    Tools = ordered() {
+        Sun = EmberStar {
+            NameSet = true,
+            Inputs = {
+                Type = Input { Value = 0 },
+                Radius = Input { Value = 0.164 },
+                Center = Input { Value = { 0.416, 0.624 } },
+                Power = Input { Value = 1.19 },
+                TintG = Input { Value = 1 },
+                TintB = Input { Value = 0.81 },
+                TintR = Input { Value = 0.82 },
+                Environment = Input { Value = 3 },
+                SkyPower = Input { Value = 0.018 },
+                Gap = Input { Value = 2.05 },
+                Ratio = Input { Value = 0.94 },
+                Mirror = Input { Value = 0.52 },
+                Arcs = Input { Value = 0.43 },
+                Flames = Input { Value = 1.13 },
+                Glow = Input { Value = 1.22 },
+                Flare = Input { Value = 1.6 },
+                Seed = Input { Value = 19 },
+                Spin = Input { Value = 0.18 },
+                Rate = Input { Value = 0.64 },
+                PlaneDepth = Input { Value = 1.17 },
+                GridDensity = Input { Value = 1.574 },
+                GridAngle = Input { Value = 30 },
+                GridLine = Input { Value = 0.96 },
+                Roughness = Input { Value = 0.11 },
+                SkyR = Input { Value = 1 },
+                SkyG = Input { Value = 0.76 },
+                SkyB = Input { Value = 0.53 },
+                Haze = Input { Value = 0.34 },
+                MirrorMode = Input { Value = 1 }
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        },
+        Satellite = EmberPlanet {
+            NameSet = true,
+            Inputs = {
+                Type = Input { Value = 0 },
+                Radius = Input { Value = 0.029 },
+                SunAngle = Input { Value = 158 },
+                SunPhase = Input { Value = 129 },
+                WidthAtmo = Input { Value = 0.029 },
+                Atmo = Input { Value = 1.66 },
+                Ambient = Input { Value = 0.003 },
+                Night = Input { Value = 0 },
+                Environment = Input { Value = 0 },
+                Rate = Input { Value = 0.06 },
+                Sunrise = Input { Value = 0 },
+                Flare = Input { Value = 0 },
+                Rim = Input { Value = 0.16 },
+                Aurora = Input { Value = 0 },
+                Cyclone = Input { Value = 0 },
+                DarkRim = Input { Value = 0 },
+                Center = Input { Value = { 0.675, 0.424 } }
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, -58 } }
+        },
+        FinalImage = Merge {
+            NameSet = true,
+            Inputs = {
+                PerformDepthMerge = Input { Value = 0 },
+                Background = Input { SourceOp = "Sun", Source = "Output" },
+                Foreground = Input { SourceOp = "Satellite", Source = "Output" }
+            },
+            ViewInfo = OperatorInfo { Pos = { 165, 0 } }
+        }
+    },
+    ActiveTool = "Sun"
+}

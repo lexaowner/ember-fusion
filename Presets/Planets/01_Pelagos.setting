@@ -1,0 +1,18 @@
+{
+    Tools = ordered() {
+        Pelagos = EmberPlanet {
+            NameSet = true,
+            Inputs = {
+                Type = Input { Value = 0 },
+                Radius = Input { Value = 0.33 },
+                Seed = Input { Value = 7 },
+                Spin = Input { Value = 0.19 },
+                Rate = Input { Value = 0.082 },
+                Environment = Input { Value = 2 },
+                SkyPower = Input { Value = 0.37 }
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "Pelagos"
+}

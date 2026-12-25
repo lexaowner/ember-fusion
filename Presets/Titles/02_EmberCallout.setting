@@ -1,0 +1,79 @@
+{
+    Tools = ordered() {
+    EmberCallout = MacroOperator {
+        NameSet = true,
+        Inputs = ordered() {
+            Input1 = InstanceInput { SourceOp = "ScientificLabel", Source = "StyledText", Name = "Caption" },
+            Input2 = InstanceInput { SourceOp = "ScientificLabel", Source = "Font", Name = "Font" },
+            Input3 = InstanceInput { SourceOp = "ScientificLabel", Source = "Style", Name = "Style" },
+            Input4 = InstanceInput { SourceOp = "ScientificLabel", Source = "Size", Name = "Text size" },
+            Input5 = InstanceInput { SourceOp = "ScientificLabel", Source = "CharacterSpacing", Name = "Tracking" },
+            Input6 = InstanceInput { SourceOp = "ScientificLeader", Source = "Target", Name = "Target" },
+            Input7 = InstanceInput { SourceOp = "ScientificLeader", Source = "LabelPos", Name = "Label position" },
+            Input8 = InstanceInput { SourceOp = "ScientificLeader", Source = "LineLength", Name = "Underline length" },
+            Input9 = InstanceInput { SourceOp = "ScientificLeader", Source = "LineGap", Name = "Gap" },
+            Input10 = InstanceInput { SourceOp = "ScientificLeader", Source = "StrokeWidth", Name = "Stroke" },
+            Input11 = InstanceInput { SourceOp = "ScientificLeader", Source = "DotRadius", Name = "Dot radius" },
+            Input12 = InstanceInput { SourceOp = "ScientificLeader", Source = "DrawAmount", Name = "Draw" },
+            Input13 = InstanceInput { SourceOp = "ScientificLeader", Source = "Opacity", Name = "Line opacity" },
+            Input14 = InstanceInput { SourceOp = "ScientificLabel", Source = "Red1", Name = "Red" },
+            Input15 = InstanceInput { SourceOp = "ScientificLabel", Source = "Green1", Name = "Green" },
+            Input16 = InstanceInput { SourceOp = "ScientificLabel", Source = "Blue1", Name = "Blue" },
+            Input17 = InstanceInput { SourceOp = "ScientificLabel", Source = "Alpha1", Name = "Text opacity" },
+            Input18 = InstanceInput { SourceOp = "ScientificLeader", Source = "LineR", Name = "Line red" },
+            Input19 = InstanceInput { SourceOp = "ScientificLeader", Source = "LineG", Name = "Line green" },
+            Input20 = InstanceInput { SourceOp = "ScientificLeader", Source = "LineB", Name = "Line blue" }
+        },
+        Outputs = {
+            MainOutput1 = InstanceOutput { SourceOp = "CaptionMerge", Source = "Output" }
+        },
+        ViewInfo = GroupInfo { Pos = { 0, 0 } },
+        Tools = ordered() {
+            ScientificLeader = EmberLeader {
+        NameSet = true,
+        Inputs = {
+            StyledText = Input { Value = "" },
+            TextAlpha = Input { Value = 0 },
+            AutoLength = Input { Value = 0 },
+            Target = Input { Value = { 0.434, 0.521 } },
+            LabelPos = Input { Value = { 0.643, 0.652 } },
+            LineLength = Input { Value = 0.174 },
+            LineGap = Input { Value = 0.020 },
+            StrokeWidth = Input { Value = 1.25 },
+            DotRadius = Input { Value = 2.25 }
+        },
+        ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+    },
+            ScientificLabel = TextPlus {
+        NameSet = true,
+        Inputs = {
+            Width = Input { Value = 1920 },
+            Height = Input { Value = 1080 },
+            UseFrameFormatSettings = Input { Value = 1 },
+            StyledText = Input { Value = "ФОТОННОЕ КОЛЬЦО" },
+            Font = Input { Value = "Arial" },
+            Style = Input { Value = "Regular" },
+            Size = Input { Value = 0.014 },
+            CharacterSpacing = Input { Value = 1.068 },
+            Center = Input { Value = { 0.643, 0.652 }, Expression = "ScientificLeader.LabelPos" },
+            Red1 = Input { Value = 1.0 },
+            Green1 = Input { Value = 0.972 },
+            Blue1 = Input { Value = 0.923 },
+            Alpha1 = Input { Value = 1.0 }
+        },
+        ViewInfo = OperatorInfo { Pos = { 110, -54 } }
+    },
+            CaptionMerge = Merge {
+        NameSet = true,
+        Inputs = {
+            Background = Input { SourceOp = "ScientificLeader", Source = "Output" },
+            Foreground = Input { SourceOp = "ScientificLabel", Source = "Output" },
+            PerformDepthMerge = Input { Value = 0 }
+        },
+        ViewInfo = OperatorInfo { Pos = { 110, 0 } }
+    }
+        }
+    }
+    },
+    ActiveTool = "EmberCallout"
+}

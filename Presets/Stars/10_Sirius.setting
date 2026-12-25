@@ -1,0 +1,30 @@
+{
+    Tools = ordered() {
+        Sirius = EmberStar {
+            NameSet = true,
+            Inputs = {
+                Type = Input { Value = 4 },
+                Environment = Input { Value = 5 },
+                Radius = Input { Value = 0.464 },
+                Center = Input { Value = { 0.5, 0.632 } },
+                FloorAngle = Input { Value = 14 },
+                GridAngle = Input { Value = 6 },
+                GridDensity = Input { Value = 0.92 },
+                SkyPower = Input { Value = 0.122 },
+                Mirror = Input { Value = 0.53 },
+                MirrorMode = Input { Value = 1 },
+                PlaneDepth = Input { Value = 1.19 },
+                Glow = Input { Value = 1.24 },
+                Flare = Input { Value = 0.67 },
+                SkyR = Input { Value = 0.29 },
+                SkyG = Input { Value = 0.54 },
+                SkyB = Input { Value = 1 },
+                Haze = Input { Value = 0.45 },
+                Spin = Input { Value = 0.27 },
+                Rate = Input { Value = 0.47 }
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "Sirius"
+}

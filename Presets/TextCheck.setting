@@ -1,0 +1,20 @@
+{
+    Tools = ordered() {
+        Caption = EmberLeader {
+            NameSet = true,
+            Inputs = {
+                StyledText = Input { Value = "СОЛНЦЕ  ·  5772 K" },
+                Font = Input { Value = "Arial" },
+                Style = Input { Value = "Regular" },
+                TextSize = Input { Value = 0.035 },
+                Typeface = Input { Value = 1 },
+                Tracking = Input { Value = 0.095 },
+                LabelPos = Input { Value = { 0.64, 0.59 } },
+                Target = Input { Value = { 0.253, 0.372 } },
+                LineGap = Input { Value = 0.044 }
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "Caption"
+}

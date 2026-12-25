@@ -1,0 +1,33 @@
+{
+    Tools = ordered() {
+        EmberGrid = EmberStar {
+            NameSet = true,
+            Inputs = {
+                Type = Input { Value = 0 },
+                Environment = Input { Value = 3 },
+                Radius = Input { Value = 0.153 },
+                Center = Input { Value = { 0.5, 0.64 } },
+                Tilt = Input { Value = 11 },
+                GridAngle = Input { Value = 30 },
+                SkyPower = Input { Value = 0.12 },
+                GridDensity = Input { Value = 1.574 },
+                PlaneDepth = Input { Value = 1.35 },
+                Mirror = Input { Value = 0.35 },
+                Glow = Input { Value = 1.19 },
+                GlowSize = Input { Value = 1.56 },
+                Haze = Input { Value = 0.31 },
+                Roughness = Input { Value = 0.24 },
+                Spin = Input { Value = 0.13 },
+                Rate = Input { Value = 0.4 },
+                Flames = Input { Value = 1.14 },
+                Arcs = Input { Value = 0.43 },
+                Seed = Input { Value = 32 },
+                SkyR = Input { Value = 1 },
+                SkyG = Input { Value = 0.74 },
+                SkyB = Input { Value = 0.46 }
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "EmberGrid"
+}

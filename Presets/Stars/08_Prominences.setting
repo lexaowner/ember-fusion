@@ -1,0 +1,26 @@
+{
+    Tools = ordered() {
+        Prominences = EmberStar {
+            NameSet = true,
+            Inputs = {
+                Type = Input { Value = 0 },
+                Radius = Input { Value = 1.47 },
+                Center = Input { Value = { 0.54, -1.09 } },
+                Power = Input { Value = 1.21 },
+                TintG = Input { Value = 0.721 },
+                TintB = Input { Value = 0.64 },
+                FlameHeight = Input { Value = 0.33 },
+                Thickness = Input { Value = 0.83 },
+                Flames = Input { Value = 1.2 },
+                Arcs = Input { Value = 1.26 },
+                Count = Input { Value = 14 },
+                Corona = Input { Value = 1.28 },
+                Seed = Input { Value = 7 },
+                Spin = Input { Value = 0.026 },
+                Rate = Input { Value = 0.23 }
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "Prominences"
+}

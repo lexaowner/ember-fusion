@@ -1,0 +1,25 @@
+{
+    Tools = ordered() {
+        Accretion = EmberHorizon {
+            NameSet = true,
+            Inputs = {
+                Orbit = Input { Value = 64 },
+                Elevation = Input { Value = 37 },
+                Roll = Input { Value = -4 },
+                Distance = Input { Value = 6 },
+                CamZoom = Input { Value = 1.48 },
+                FrameX = Input { Value = 0.914 },
+                FrameY = Input { Value = 0.5 },
+                FlowSpeed = Input { Value = 0.064 },
+                Density = Input { Value = 1.63 },
+                DiskPower = Input { Value = 1.37 },
+                DiskWidth = Input { Value = 0.86 },
+                Flare = Input { Value = 1.8 },
+                Haze = Input { Value = 0.52 },
+                HaloPower = Input { Value = 0.63 },
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "Accretion"
+}

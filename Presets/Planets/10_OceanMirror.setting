@@ -1,0 +1,38 @@
+{
+    Tools = ordered() {
+        OceanMirror = EmberPlanet {
+            NameSet = true,
+            Inputs = {
+                Type = Input { Value = 0 },
+                Seed = Input { Value = 7 },
+                Radius = Input { Value = 0.173 },
+                Center = Input { Value = { 0.5, 0.64 } },
+                Tilt = Input { Value = 10 },
+                Roll = Input { Value = -15 },
+                SunPhase = Input { Value = 86 },
+                SunAngle = Input { Value = 141 },
+                Sunrise = Input { Value = 0.65 },
+                Flare = Input { Value = 0.4 },
+                Atmo = Input { Value = 1.24 },
+                Night = Input { Value = 1.61 },
+                Aurora = Input { Value = 0.94 },
+                Environment = Input { Value = 3 },
+                SkyPower = Input { Value = 0.155 },
+                GridDensity = Input { Value = 1.24 },
+                GridAngle = Input { Value = 31 },
+                PlaneDepth = Input { Value = 1.24 },
+                Reflection = Input { Value = 0.73 },
+                Roughness = Input { Value = 0.17 },
+                MirrorMode = Input { Value = 1 },
+                SkyR = Input { Value = 0.39 },
+                SkyG = Input { Value = 0.67 },
+                SkyB = Input { Value = 1 },
+                Haze = Input { Value = 0.29 },
+                Spin = Input { Value = 0.24 },
+                Rate = Input { Value = 0.12 }
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "OceanMirror"
+}

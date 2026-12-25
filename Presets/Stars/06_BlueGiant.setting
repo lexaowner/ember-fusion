@@ -1,0 +1,20 @@
+{
+    Tools = ordered() {
+        BlueGiant = EmberStar {
+            NameSet = true,
+            Inputs = {
+                Type = Input { Value = 3 },
+                Radius = Input { Value = 0.246 },
+                Seed = Input { Value = 17 },
+                Environment = Input { Value = 2 },
+                SkyPower = Input { Value = 0.48 },
+                Corona = Input { Value = 1.19 },
+                Rays = Input { Value = 1.47 },
+                Glow = Input { Value = 1.24 },
+                Rate = Input { Value = 0.48 }
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "BlueGiant"
+}

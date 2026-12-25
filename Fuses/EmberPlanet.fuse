@@ -1,0 +1,808 @@
+FuRegisterClass("EmberPlanet", CT_SourceTool, {
+    REGS_Name = "Ember Planet", REGS_Category = "Fuses",
+    REGS_OpIconString = "EP5", REGS_OpDescription = "Procedural animated planet",
+    REG_TimeVariant = true, REG_NoObjMatCtrls = true, REG_NoMotionBlurCtrls = true,
+    REG_Source_GlobalCtrls = true, REG_Source_SizeCtrls = true,
+    REG_Source_AspectCtrls = true, REG_Source_DepthCtrls = true,
+})
+function Create()
+    local function slider(name, id, value, lo, hi, minValue, maxValue, integer)
+        return self:AddInput(name,id,{
+            LINKID_DataType="Number", INPID_InputControl="SliderControl",
+            INP_Default=value, INP_MinScale=lo, INP_MaxScale=hi,
+            INP_MinAllowed=minValue or lo, INP_MaxAllowed=maxValue or hi,
+            INP_Integer=integer or false
+        })
+    end
+    local function list(name,id,value,options)
+        local tags={LINKID_DataType="Number", INPID_InputControl="ComboControl", INP_Integer=true,INP_Default=value}
+        for _,option in ipairs(options) do table.insert(tags,{CCS_AddString=option}) end
+        return self:AddInput(name,id,tags)
+    end
+    local function color(name,id,group,r,g,b)
+        local function channel(label, suffix, idx, default)
+            return self:AddInput(label,id..suffix,{
+                LINKID_DataType="Number", INPID_InputControl="ColorControl",
+                INP_MinScale=0,INP_MaxScale=1,INP_MinAllowed=0,INP_MaxAllowed=1,INP_Default=default,
+                IC_ControlGroup=group,IC_ControlID=idx,ICS_Name=name
+            })
+        end
+        return channel("Red","R",0,r),channel("Green","G",1,g),channel("Blue","B",2,b)
+    end
+    IType=list("Planet type","Type",0,{"Ocean world","Rocky desert","Ice world","Gas giant","Lava world","Moon"})
+    ICenter=self:AddInput("Center","Center",{LINKID_DataType="Point", INPID_InputControl="OffsetControl",INPID_PreviewControl="CrosshairControl",INP_DefaultX=0.5,INP_DefaultY=0.5})
+    IRadius=slider("Radius","Radius",0.335,0.003,3)
+    IPower=slider("Brightness","Power",1,0,5)
+    ISeed=slider("Surface seed","Seed",7,0,9999,nil,nil,true)
+    self:BeginControlNest("Rotation and animation","RotationGroup",true)
+    IOrbit=slider("Longitude","Orbit",12,-720,720)
+    ITilt=slider("Latitude","Tilt",8,-90,90)
+    IRoll=slider("Axis roll","Roll",-14,-360,360)
+    ICycle=slider("Cycle (frames)","Cycle",480,1,36000,nil,nil,true)
+    ISpin=slider("Rotation speed","Spin",0.24,-4,4)
+    IRate=slider("Cloud speed","Rate",1,-5,5)
+    IPhase=slider("Animation phase","Phase",0,0,1)
+    self:EndControlNest()
+    self:BeginControlNest("Surface and clouds","SurfaceGroup",true)
+    ITintR,ITintG,ITintB=color("Surface tint","Tint",1,1,1,1)
+    IPattern=slider("Terrain scale","Pattern",2.85,0.4,12)
+    ITerrain=slider("Relief","Terrain",1,0,2.5)
+    IOcean=slider("Sea / layer level","Ocean",0.49,0,1)
+    IClouds=slider("Cloud density","Clouds",0.71,0,2.5)
+    IBelt=slider("Band frequency","Belt",1,0.1,4)
+    INight=slider("Night lights / lava","Night",0.6,0,3)
+    self:EndControlNest()
+    self:BeginControlNest("Lighting and atmosphere","LightingGroup",true)
+    ISunAngle=slider("Light angle","SunAngle",150,-360,360)
+    ISunPhase=slider("Light phase","SunPhase",72,0,180)
+    IAmbient=slider("Shadow fill","Ambient",0.027,0,0.6)
+    ISoftness=slider("Terminator softness","Softness",0.055,0.005,0.45)
+    IShine=slider("Specular","Shine",0.73,0,3)
+    IAtmo=slider("Atmosphere density","Atmo",1,0,4)
+    IWidthAtmo=slider("Atmosphere depth","WidthAtmo",0.048,0.002,0.25)
+    IAirR,IAirG,IAirB=color("Atmosphere tint","Air",2,1,1,1)
+    self:EndControlNest()
+    self:BeginControlNest("Rings and shadows","RingsGroup",true)
+    IRings=slider("Ring opacity","Rings",0,0,1)
+    IInner=slider("Inner radius","Inner",1.31,1.02,3)
+    ISpan=slider("Ring width","Span",0.89,0.04,2)
+    IRingShadow=slider("Shadow strength","RingShadow",0.82,0,1)
+    IDustR,IDustG,IDustB=color("Ring color","Dust",3,1,0.826,0.61)
+    self:EndControlNest()
+    self:BeginControlNest("Cinematic lighting","CinematicGroup",true)
+    IRim=slider("Rim light","Rim",0.54,0,3)
+    IHalo=slider("Halo radius","Halo",0.21,0.02,1.2)
+    ISunrise=slider("Sunrise glow","Sunrise",0.23,0,4)
+    ISunOffset=slider("Sun offset","SunOffset",0.018,-0.35,0.35)
+    IFlare=slider("Lens streak","Flare",0.12,0,2)
+    ISunTintR,ISunTintG,ISunTintB=color("Sunrise color","SunTint",5,1,0.585,0.235)
+    ITwilight=slider("Twilight band","Twilight",0.49,0,3)
+    IDarkRim=slider("Night rim","DarkRim",0.15,0,1)
+    self:EndControlNest()
+    self:BeginControlNest("Aurora and night sky","AuroraGroup",true)
+    IAurora=slider("Aurora intensity","Aurora",0.42,0,4)
+    IAuroraLat=slider("Aurora latitude","AuroraLat",64,20,85)
+    ICurtain=slider("Curtain height","Curtain",0.086,0.01,0.32)
+    IAuroraRate=slider("Aurora speed","AuroraRate",1,-5,5)
+    IAuroraTintR,IAuroraTintG,IAuroraTintB=color("Aurora color","AuroraTint",6,0.046,1,0.633)
+    ICityGlow=slider("City bloom","CityGlow",0.56,0,3)
+    IGridLights=slider("City coverage","GridLights",0.57,0,1)
+    self:EndControlNest()
+    self:BeginControlNest("Weather and geology","WeatherGroup",true)
+    ICloudDepth=slider("Cloud shadows","CloudDepth",0.67,0,1)
+    ICyclone=slider("Storm strength","Cyclone",0.65,0,2.5)
+    IStormSize=slider("Storm radius","StormSize",0.24,0.04,0.65)
+    IStormLat=slider("Storm latitude","StormLat",-19,-70,70)
+    IStormLon=slider("Storm longitude","StormLon",-28,-180,180)
+    IBolts=slider("Lightning","Bolts",0,0,3)
+    IOceanGlint=slider("Ocean glint","OceanGlint",0.72,0,3)
+    ILavaGlow=slider("Lava bloom","LavaGlow",0.68,0,3)
+    IMountains=slider("Terrain shadows","Mountains",0.62,0,2.5)
+    IRingGlint=slider("Ring highlights","RingGlint",0.5,0,3)
+    self:EndControlNest()
+    self:BeginControlNest("Plane and sky","PlaneGroup",true)
+    IEnvironment=list("Environment","Environment",0,{"Transparent","Black","Stars","Below disk","Disk plane","Perspective"})
+    ISkyR,ISkyG,ISkyB=color("Grid / stars","Sky",4,1,0.88,0.77)
+    ISkyPower=slider("Grid / star light","SkyPower",0.43,0,6)
+    IGridDensity=slider("Grid density","GridDensity",0.56,0.08,3)
+    IGridLine=slider("Line width","GridLine",1,0.1,5)
+    IGridAngle=slider("Grid angle","GridAngle",30,-360,360)
+    IDeflection=slider("Grid / star warp","Deflection",0,0,1)
+    IPlaneDepth=slider("Plane depth","PlaneDepth",1.22,1.01,25)
+    IFloorAngle=slider("Perspective tilt","FloorAngle",18,1,89)
+    IReflection=slider("Reflection","Reflection",0.44,0,1)
+    IRoughness=slider("Surface roughness","Roughness",0.08,0,2)
+    IMirrorMode=list("Mirror mode","MirrorMode",0,{"Reflected camera","Inverted image"})
+    IDistance=slider("Camera distance","Distance",12,2.5,120)
+    IHaze=slider("Haze","Haze",0,0,3)
+    self:EndControlNest()
+    ISampling=list("Sampling","Sampling",0,{"Preview 1x","Fine 4x"})
+    IFlip=list("Vertical axis","Flip",0,{"Fusion","Flip Y"})
+    OutImage=self:AddOutput("Output","Output",{LINKID_DataType="Image",LINK_Main=1})
+end
+EP5Params=[[
+int nx; int ny; int flip; int samples; float px0; float py0; float ac; float asn;
+float px;
+float co;
+float so;
+float ci;
+float si;
+float t;
+float seed;
+float freq;
+float relief;
+float level;
+float clouds;
+float bands;
+float night;
+float ambient;
+float soft;
+float shine;
+float thick;
+float rings;
+float inner;
+float span;
+float shadow;
+float rimLight;
+float haloRad;
+float sunrise;
+float sunOff;
+float flare;
+float twilight;
+float nightRim;
+float aurora;
+float curtain;
+float bloom;
+float cities;
+float cloudDepth;
+float cyclone;
+float stormRadius;
+float bolts;
+float glint;
+float lavaLight;
+float cliffs;
+float ringGlint;
+float aurLat;
+float aurTime;
+float stormY;
+float stormAngle;
+float rollC;
+float rollS;
+float sunR;
+float aurR;
+float sunG;
+float aurG;
+float sunB;
+float aurB;
+float ty;
+float size;
+float power;
+float mode;
+float lx;
+float ly;
+float lz;
+float atmo;
+float atr;
+float dustr;
+float tintr;
+float atg;
+float dustg;
+float tintg;
+float atb;
+float dustb;
+float tintb;
+float amount;
+float gridscale;
+float line;
+float lens;
+float plane;
+float mirror;
+float matte;
+float dist;
+float haze;
+float mirrorStyle;
+float gridrot;
+float floorangle;
+float elev;
+float br;
+float bg;
+float bb;
+float axisC;
+float axisS;
+]]
+EP5Source=[[
+__DEVICE__ float bhSq(float v){return v*v;}
+__DEVICE__ float bhG(float v){return _expf(-v*v);}
+__DEVICE__ float bhSat(float v){return _fminf(1.0f,_fmaxf(0.0f,v));}
+__DEVICE__ float bhS(float v){v=bhSat(v);return v*v*(3.0f-2.0f*v);}
+__DEVICE__ float bhFr(float v){return v-_floorf(v);}
+__DEVICE__ float bhHash(float a, float b){
+    float p=bhFr(a*0.1031f), q=bhFr(b*0.1030f), r=bhFr(a*0.0973f);
+    float d=p*(q+33.33f)+q*(r+33.33f)+r*(p+33.33f);
+    return bhFr((p+q+2.0f*d)*(r+d));
+}
+__DEVICE__ float bhNoise(float a,float b,float period){
+    float u=_floorf(a),v=_floorf(b);
+    float s=bhS(a-u),t=bhS(b-v);
+    u=u-period*_floorf(u/period);
+    float w=(u+1.0f>=period)?0.0f:u+1.0f;
+    return ((1.0f-s)*bhHash(u,v)+s*bhHash(w,v))*(1.0f-t)+((1.0f-s)*bhHash(u,v+1.0f)+s*bhHash(w,v+1.0f))*t-0.5f;
+}
+__DEVICE__ float bhStars(float x,float y,float den,float aa,float seed){
+    x*=den;y*=den;
+    float ix=_floorf(x),iy=_floorf(y);
+    float n=bhHash(ix+seed,iy+8.0f);
+    if(n<0.69f)return 0.0f;
+    float dx=bhFr(x)-0.16f-0.68f*bhHash(ix+13.0f,iy+seed);
+    float dy=bhFr(y)-0.16f-0.68f*bhHash(ix+seed,iy+19.0f);
+    float ss=(0.24f+0.72f*bhSq((n-0.69f)*3.2258f))*0.00031f*den;
+    float area=ss*ss+bhSq(aa*den*0.83f);
+    float d=(dx*dx+dy*dy)/area;
+    return (0.22f+5.4f*bhSq((n-0.69f)*3.2258f))*(1.9f*_expf(-d)+0.074f*_expf(-0.067f*d))*ss*ss/area;
+}
+__DEVICE__ float emSoftMin(float a,float b,float k){
+    float h=_fmaxf(k-_fabs(a-b),0.0f);
+    return _fminf(a,b)-h*h*0.25f/k;
+}
+__DEVICE__ float emBand(float u,float footprint,float thick){
+    float a=_fabs(bhFr(u+0.5f)-0.5f);
+    float width=0.002f*thick+footprint*0.66f;
+    return (bhG(a/width)+0.11f*bhG(a/(width*2.8f)))*bhS((0.15f-footprint)*10.0f);
+}
+__DEVICE__ float mx(float a,float b,float f){return a+(b-a)*f;}
+__DEVICE__ float v3n(float x,float y,float z){
+    float a=_floorf(x),b=_floorf(y),c=_floorf(z);
+    float u=bhS(x-a),v=bhS(y-b),w=bhS(z-c);
+    float j=a+c*37.0f,k=b+c*19.0f;
+    float lo=mx(mx(bhHash(j,k),bhHash(j+1.0f,k),u),mx(bhHash(j,k+1.0f),bhHash(j+1.0f,k+1.0f),u),v);
+    j+=37.0f;k+=19.0f;
+    float hi=mx(mx(bhHash(j,k),bhHash(j+1.0f,k),u),mx(bhHash(j,k+1.0f),bhHash(j+1.0f,k+1.0f),u),v);
+    return mx(lo,hi,w)-0.5f;
+}
+// Rotation between octaves prevents polar pinches and axis-aligned ridges.
+__DEVICE__ float fb(float x,float y,float z,int oct){
+    float f=0.0f,wt=1.0f;
+    for(int k=0;k<oct;k++){
+        f+=wt*v3n(x,y,z);
+        float u=1.624f*y+1.218f*z+5.31f;
+        float v=-1.624f*x+0.731f*y-0.9744f*z+23.13f;
+        z=-1.218f*x-0.9744f*y+1.2992f*z+7.917f;
+        x=u;y=v;wt*=0.535f;
+    }
+    return f;
+}
+__DEVICE__ float skyDots(float x,float y,float px,float amount){
+    if(amount<=0.0f) return 0.0f;
+    return amount*(bhStars(x,y,34.0f,px,39.0f)+0.43f*bhStars(x,y,73.0f,px,66.0f));
+}
+__DEVICE__ float ringSample(float radius,float inner,float span,float seed,float px){
+    float p=(radius-inner)/span;
+    float a=px/span;
+    if(p< -a||p>1.0f+a)return 0.0f;
+    float b=0.52f+0.48f*bhNoise(p*14.0f,seed+31.7f,100.0f)+0.34f*bhNoise(p*57.0f,seed+19.1f,100.0f);
+    b+=0.38f*bhNoise(p*249.0f,seed+53.86f,512.0f)/(1.f+a*99.f);
+    b+=0.12f*_sinf(p*1123.0f+seed)/(1.f+a*370.f);
+    float gap=1.f-0.96f*bhS((0.025f-_fabs(p-.687f))/(0.005f+a));
+    gap*=1.0f-0.8f*bhG((p-0.916f)/(0.004f+a));
+    float edges=bhS((p+a)/(a*2.f+0.16f))*bhS((1.f+a-p)/(2.f*a+0.01f));
+    return bhSat((0.61f+0.45f*bhS((p-.205f)*48.f))*edges*gap*(b+0.27f*bhG((p-.55f)*6.f)+0.13f));
+}
+// Crater basins and sunlit ejecta on the airless body.
+__DEVICE__ float craters(float x,float y,float z,float lx,float ly,float lz){
+    float a=_floorf(x),b=_floorf(y),c=_floorf(z);
+    float k=a+37.f*c,j=b+19.f*c;
+    float r=0.09f+0.245f*bhHash(k+35.2f,j);
+    float dx=(x-a-0.36f-0.28f*bhHash(k,j))/r;
+    float dy=(y-b-0.36f-0.28f*bhHash(k+2.f,j))/r;
+    float dz=(z-c-0.36f-0.28f*bhHash(k,j+3.f))/r;
+    float q=_sqrtf(dx*dx+dy*dy+dz*dz);
+    float lit=(dx*lx+dy*ly+dz*lz);
+    return bhG((q-1.f)*8.f)*(.21f+.35f*lit)-bhS((1.f-q)*5.f)*(.18f+.45f*lit);
+}
+__DEVICE__ float4 materialPlanet(float x,float y,float px,float co,float so,float ci,float si,float t,float seed,float freq,float relief,float level,float clouds,float bands,float night,float ambient,float soft,float shine,float thick,float rings,float inner,float span,float shadow,float rimLight,float haloRad,float sunrise,float sunOff,float flare,float twilight,float nightRim,float aurora,float curtain,float bloom,float cities,float cloudDepth,float cyclone,float stormRadius,float bolts,float glint,float lavaLight,float cliffs,float ringGlint,float aurLat,float aurTime,float stormY,float stormAngle,float rollC,float rollS,float sunR,float aurR,float sunG,float aurG,float sunB,float aurB,float ty,float size,float power,float mode,float lx,float ly,float lz,float atmo,float atr,float dustr,float tintr,float atg,float dustg,float tintg,float atb,float dustb,float tintb){
+    float rr=_sqrtf(x*x+y*y+0.00000001f),dist=rr-1.0f;
+    float z=_sqrtf(_fmaxf(0.f,1.f-rr*rr));
+    float occ=bhS(.5f-dist/px);
+    float sun=x*lx+y*ly+z*lz;
+    float vis=bhS(0.5f+sun*0.5f/soft);
+    float darkness=1.f-vis;
+    float mat=bhSat(sun);
+    float lit=vis*(0.12f+0.88f*_sqrtf(mat));
+    float red=0.f,green=0.f,blue=0.f;
+    float bkg=0.f;
+    float nl=ly*ci+lz*si;
+    float ny=y*ci+z*si;
+    if(occ>0.f){
+        float nz=z*ci-y*si;
+        float nx=x*co+nz*so;
+        nz=nz*co-x*so;
+        float u=nx*freq+seed,v=ny*freq+4.77f,w=nz*freq+12.2f;
+        float a=fb(u,v,w,5);
+        float b=fb(v+32.41f,w+18.03f,u+1.71f,5);
+        float m=fb(u*1.84f+a*.87f,v*1.84f+b*.97f,w*1.84f+0.62f*b,7);
+        float detail=fb(u*19.f+2.4f*m,v*19.f,w*19.f+1.8f*a,4);
+        float height=.64f*a+.67f*m+.099f*detail;
+        float terrain=height+(.5f-level)*1.25f;
+        float coast=bhS(.5f+terrain*47.f);
+        float rough=bhSat(.45f+relief*(.53f*m+.52f*detail+.23f*b));
+        float time=t*6.283185307f;
+        // Locally rotate the surface tangent coordinates about a moving storm eye.
+        float meridian=nx*_cosf(stormAngle)-nz*_sinf(stormAngle);
+        float front=nx*_sinf(stormAngle)+nz*_cosf(stormAngle);
+        float motion=t*6.283185307f;
+        float vortexY=ny-stormY;
+        float vortexR=_sqrtf(meridian*meridian+vortexY*vortexY+.0000001f)/stormRadius;
+        float vortex=cyclone*bhG(vortexR*.84f)*bhS(front*5.f);
+        float spin=4.3f*vortex*(1.f+.24f*_sinf(motion));
+        float eux=meridian*_cosf(spin)-vortexY*_sinf(spin);
+        float euy=vortexY*_cosf(spin)+meridian*_sinf(spin);
+        float wxv=nx+(eux-meridian)*_cosf(stormAngle);
+        float wyv=ny+euy-vortexY;
+        float wzv=nz-(eux-meridian)*_sinf(stormAngle);
+        float cu=wxv*_cosf(time)+wzv*_sinf(time);
+        float cw=wzv*_cosf(time)-wxv*_sinf(time);
+        float flow=fb(3.f*cu+seed,wyv*3.f+11.2f,cw*3.f+18.71f,5);
+        float cloud=fb(6.4f*cu+flow*1.34f+seed,wyv*8.1f+2.f*flow,cw*6.4f+12.7f,6);
+        float veins=fb(18.f*cu+seed+cloud,wyv*23.f+flow*2.51f,cw*18.f,4);
+        float eye=bhG((vortexR-.234f)*7.1f);
+        float arms=_sinf(19.6f*vortexR-3.f*_atan2f(vortexY,meridian)+2.f*motion+flow*6.f);
+        cloud+=vortex*(eye*.57f+.28f*arms+.56f*veins+.21f-.8f*bhG(vortexR*9.f));
+        float vapor=bhSat(clouds*bhS((.64f*cloud+.73f*flow+.19f*veins+.12f)*2.03f));
+        float shadeCloud=bhS((.68f*cloud+.73f*flow+.21f)*2.03f)*(1.f-vapor)*cloudDepth*bhSat(clouds);
+        float terrainMask=ty<.5f?coast:1.f;
+        if(ty<2.5f||ty>3.5f){
+            float lz0=lz*ci-ly*si;
+            float tx=(lx*co+lz0*so-nx*sun)*.074f;
+            float tz=(lz0*co-lx*so-nz*sun)*.074f;
+            float ty0=(nl-ny*sun)*.074f;
+            float detail2=fb((u+tx*.19f)*19.f+2.4f*m,(v+ty0*.19f)*19.f,(w+tz*.19f)*19.f+1.8f*a,4);
+            float slopes=bhSat(.5f+1.7f*(detail-detail2));
+            lit*=1.f+terrainMask*cliffs*.79f*(slopes-.5f)*(1.f-mat);
+        }
+        float spec=bhG((1.f-(2.f*z*sun-lz))*55.f)*shine*vis;
+        float emission=0.f,er=0.f,eg=0.f,eb=0.f;
+        if(ty<0.5f){
+            float ice=bhS((_fabs(ny)-.82f+.25f*height)*11.f);
+            float arid=bhS((.29f+b+0.16f*m-.55f*_fabs(ny))*2.4f);
+            float high=bhS((height-.18f)*3.65f);
+            float shelf=bhG(terrain*15.f);
+            red=mx(.009f+.021f*shelf,.067f+.34f*arid+.25f*high,coast);
+            green=mx(.046f+.25f*shelf,.195f+.104f*arid+.21f*high,coast);
+            blue=mx(.137f+.22f*shelf,.079f+.071f*arid+.16f*high,coast);
+            red=mx(red*(.55f+rough),.87f,ice);
+            green=mx(green*(.55f+rough),.94f,ice);
+            blue=mx(blue*(.55f+rough),1.f,ice);
+            spec*=(1.f-coast)*(.68f+.74f*detail)*(1.f-ice);
+            float city=v3n(u*84.f,v*84.f,w*84.f);
+            float light=bhS((city-.31f+.27f*cities)*7.2f);
+            float urban=fb(u*14.f+detail,v*14.f,w*14.f,4);
+            float pop=bhS((urban-.34f+.53f*cities)*4.9f);
+            float road=bhG((urban+.13f*detail)*46.f)*bhS((city+.09f)*7.f);
+            float lightMap=(.52f+pop)*(light+.62f*road)+bloom*(.34f*pop+.06f)*bhG(terrain*9.25f);
+            float ripple=bhSat(.6f+.71f*detail+.31f*m);
+            spec+=glint*vis*bhG((1.f-(2.f*z*sun-lz))*7.f)*ripple*(1.f-coast)*(1.f-ice);
+            emission=night*darkness*coast*(1.f-ice)*lightMap*bhS((b+.4f*m+.16f)*3.f)*bhG(terrain*5.5f)*1.85f;
+            er=1.f;eg=.576f;eb=.192f;
+        }else if(ty<1.5f){
+            red=.31f+.55f*rough+.17f*height;green=.105f+.33f*rough+.13f*b;blue=.059f+.182f*rough;
+            float pale=bhS((_fabs(ny)-.9f+.23f*height)*15.f);
+            red+=pale*.38f;green+=pale*.53f;blue+=pale*.68f;
+            vapor*=.22f;spec*=.11f;
+        }else if(ty<2.5f){
+            float fissure=bhG((terrain+.048f*detail)*57.f);
+            red=(.27f+.67f*rough-.23f*fissure)*(.52f+.48f*coast);
+            green=.45f+.48f*rough-.18f*fissure;blue=.62f+.39f*rough-.059f*fissure;
+            vapor*=.47f;spec*=.56f;
+        }else if(ty<3.5f){
+            float lat=wyv+.031f*relief*(a+.4f*detail+.79f*cloud+.36f*veins);
+            float tlat=lat*bands*19.f;
+            float sw=bhNoise(tlat+seed,12.72f,1000.f)+.38f*bhNoise(4.f*tlat,seed+4.07f,1000.f);
+            float waves=_sinf(tlat*1.62f+3.6f*sw)+.58f*_sinf(3.19f*tlat+flow+.68f*m);
+            float f=bhSat(level+0.75f*sw+.13f*waves+.12f*rough+.13f*clouds*cloud);
+            float storm=vortex*(.32f+.32f*arms+.79f*eye+.54f*cloud);
+            red=mx(.36f,.99f,f)+.15f*storm;green=mx(.158f,.844f,f)-.15f*storm;blue=mx(.068f,.663f,f)-.108f*storm;
+            vapor=0.f;spec*=.04f;
+        }else if(ty<4.5f){
+            red=.018f+.17f*rough;green=.012f+.119f*rough;blue=.013f+.103f*rough;
+            float fissure=bhG(terrain*39.f)+.36f*bhG((terrain+.037f*detail)*9.f);
+            emission=night*fissure*(1.05f+.86f*rough)*bhS((a+.34f)*3.6f);
+            emission+=night*lavaLight*(.35f*bhG(terrain*5.f)+.26f*bhG((terrain+.118f*detail)*93.f))*(.82f+.45f*_sinf(time+9.f*a+4.f*m));
+            er=2.7f;eg=.473f+.17f*rough;eb=.032f;vapor*=.22f;spec*=.11f;
+        }else{
+            float llz=lz*ci-ly*si;
+            float llx=lx*co+llz*so;
+            llz=llz*co-lx*so;
+            float crater=craters(u*2.f,v*2.f,w*2.f,llx,nl,llz)+.76f*craters(u*5.f,v*5.f,w*5.f,llx,nl,llz)+.46f*craters(u*13.f,v*13.f,w*13.f,llx,nl,llz);
+            float stone=bhSat(.27f+.37f*rough+.21f*height+.63f*crater*relief);
+            red=.99f*stone;green=.95f*stone;blue=.912f*stone;vapor=0.f;spec*=.05f;
+        }
+        if(rings>0.f && _fabs(nl)>.0001f){
+            float path=-ny/nl;
+            if(path>0.f){
+                float at=_sqrtf(bhSq(x+lx*path)+bhSq(y+ly*path)+bhSq(z+lz*path));
+                float shade=1.f-shadow*rings*ringSample(at,inner,span,seed,px+.009f*path);
+                lit*=shade;spec*=shade;
+            }
+        }
+        float energy=lit+ambient;
+        if(ty<2.5f || (ty>3.5f && ty<4.5f)) energy*=1.f-.59f*shadeCloud;
+        float sunset=twilight*bhG((sun-.023f)/.125f)*(1.f-.7f*z)*(.085f+.37f*vapor)*bhSat(atmo*1.5f);
+        float flicker=bhG((.98f-_cosf(6.f*time+seed+7.4f*flow))/.095f);
+        float flash=bolts*flicker*bhS((cloud+.31f*veins-.24f)*4.f)*darkness*bhSat(clouds)*(.38f+1.95f*bhG(veins*29.f));
+        if(ty>4.5f) flash=0.f;
+        red=(mx(red,.98f,vapor)*energy+(spec+emission*er)*(1.f-vapor))*tintr;
+        green=(mx(green,.986f,vapor)*energy+(spec+emission*eg)*(1.f-vapor))*tintg;
+        blue=(mx(blue,1.f,vapor)*energy+(spec+emission*eb)*(1.f-vapor))*tintb;
+        red+=sunset*sunR+.54f*flash;green+=sunset*.58f*sunG+.78f*flash;blue+=sunset*.26f*sunB+flash;
+    }
+    float scatter=bhSat(.33f+.73f*(x*lx+y*ly)/_fmaxf(rr,.001f)+lz*.23f);
+    float atmosphere=atmo*scatter*(.94f*_expf(-_fabs(dist)*2.18f/thick)+.156f*_expf(-_fabs(dist)*.72f/thick)+.18f*occ*bhG(z*2.48f));
+    red=red*occ+atmosphere*atr;green=green*occ+atmosphere*atg;blue=blue*occ+atmosphere*atb;
+    // Plane of the rim light follows the phase angle. Keep the optical streak horizontal.
+    float planLen=_sqrtf(lx*lx+ly*ly+.0000001f);
+    float sunDirX=lx/planLen,sunDirY=ly/planLen;
+    float dotSun=(x*sunDirX+y*sunDirY)/_fmaxf(.0001f,rr);
+    float strength=bhS(planLen*12.f);
+    float falloff=bhSat(.16f+dotSun*.86f);
+    float horizon=bhG(dist/(.008f+.64f*px))+.32f*bhG(dist/.026f);
+    float coronaFog=_expf(-_fabs(dist)*(dist>0.f?3.45f:6.5f)/haloRad);
+    float ringLight=rimLight*(falloff+nightRim)*(horizon*.63f+.49f*coronaFog+.075f*bhG(dist/(haloRad*1.9f)));
+    red+=ringLight*atr;green+=ringLight*atg;blue+=ringLight*atb;
+    float sx=x-(1.f+sunOff)*sunDirX,sy=y-(1.f+sunOff)*sunDirY;
+    float sep=_sqrtf(sx*sx+sy*sy);
+    float along=sy*rollC-sx*rollS;
+    float burst=bhG(sep/.029f)*4.f+1.32f*_expf(-sep*10.6f)+.53f*bhG(sep/.364f)+.186f*bhG(sep/.88f);
+    float stripe=(1.29f*bhG(along/.006f)+.46f*bhG(along/.028f)+.17f*bhG(along/.106f))*bhG(sep/1.32f);
+    float source=strength*bhS((1.5f-sep)*1.43f)*(sunrise*burst+flare*stripe)*(.22f+.78f*bhS(.75f+dist*3.1f));
+    red+=source*sunR;green+=source*sunG;blue+=source*sunB;
+    // Tangent shell sampled above both poles; attenuate the daytime curtain.
+    if(aurora>0.f && rr<1.f+curtain*1.7f && (ty<.5f || (ty>1.5f && ty<3.5f))){
+        float strengthA=0.f,topA=0.f;
+        float at1=_sinf(aurTime),at2=_cosf(aurTime);
+        for(int ai=0;ai<5;ai++){
+            float f=((float)ai+.5f)/5.f;
+            float r0=1.f+curtain*f;
+            float za=_sqrtf(_fmaxf(.0000001f,r0*r0-rr*rr));
+            float alpha=bhS((r0-rr)*7.f/curtain);
+            float latA=_fabs((y*ci+za*si)/r0);
+            float lonA=_atan2f(x,za*ci-y*si)*.159154943f+seed*.212f;
+            float ripple=bhNoise(13.f*lonA+at1*.84f,18.27f+at2*.94f,13.f);
+            float strands=bhNoise(92.f*lonA+2.41f*ripple,3.67f+.61f*at2+.25f*f,92.f);
+            float filament=bhNoise(338.f*lonA+.8f*at1,19.63f+.28f*f,338.f);
+            float delta=(latA-aurLat+.063f*ripple+.013f*strands-.016f*f);
+            float arc=bhG(delta/.014f)+.38f*bhG(delta/.046f)+.16f*bhG(delta/.087f);
+            float curtainLight=alpha*arc*(1.f-f)*_expf(1.7f*ripple+1.95f*strands+1.45f*filament);
+            strengthA+=curtainLight;topA+=curtainLight*f*f;
+        }
+        float l=aurora*(.13f+.87f*bhS((.39f-sun)*2.08f))*.285f;
+        red+=l*(strengthA*aurR+2.21f*topA);green+=l*strengthA*aurG;blue+=l*(strengthA*aurB+3.6f*topA);
+    }
+    if(rings>0.f && _fabs(si)>.0001f){
+        float rz=-y*ci/si;
+        float r=_sqrtf(x*x+y*y+rz*rz);
+        float layer=ringSample(r,inner,span,seed,px);
+        float mask=rz>z?1.f:1.f-occ;
+        float opacity=layer*rings*mask;
+        float proj=x*lx+y*ly+rz*lz;
+        float axisD=r*r-proj*proj;
+        float shade=1.f-shadow*bhS(-proj*6.f)*bhS((1.04f-axisD)*14.f);
+        float dust=shade*(1.f+ringGlint*(.35f+.85f*bhG((r-inner-.52f*span)/(.13f*span)))*bhSat(.62f+.63f*proj/_fmaxf(.001f,r)))*(.36f+.64f*_fabs(nl))*(.42f+.68f*layer);
+        red=mx(red,dust*dustr,opacity);green=mx(green,dust*dustg,opacity);blue=mx(blue,dust*dustb,opacity);
+        occ+=(1.f-occ)*opacity;
+    }
+    red=1.f-_expf(-1.52f*power*_fmaxf(0.f,red)-bkg*(1.f-occ));
+    green=1.f-_expf(-1.52f*power*_fmaxf(0.f,green)-bkg*(1.f-occ));
+    blue=1.f-_expf(-1.52f*power*_fmaxf(0.f,blue)-bkg*(1.f-occ));
+    float alpha=mode<.5f?_fmaxf(occ,_fmaxf(red,_fmaxf(green,blue))):1.f;
+    return to_float4(red,green,blue,alpha);
+}
+
+__DEVICE__ float4 renderPlanet(float x,float y,float px,float co,float so,float ci,float si,float t,float seed,float freq,float relief,float level,float clouds,float bands,float night,float ambient,float soft,float shine,float thick,float rings,float inner,float span,float shadow,float rimLight,float haloRad,float sunrise,float sunOff,float flare,float twilight,float nightRim,float aurora,float curtain,float bloom,float cities,float cloudDepth,float cyclone,float stormRadius,float bolts,float glint,float lavaLight,float cliffs,float ringGlint,float aurLat,float aurTime,float stormY,float stormAngle,float rollC,float rollS,float sunR,float aurR,float sunG,float aurG,float sunB,float aurB,float ty,float size,float power,float mode,float lx,float ly,float lz,float atmo,float atr,float dustr,float tintr,float atg,float dustg,float tintg,float atb,float dustb,float tintb,float amount,float gridscale,float line,float lens,float plane,float mirror,float matte,float dist,float haze,float mirrorStyle,float gridrot,float floorangle,float elev,float br,float bg,float bb,float axisC,float axisS){
+    // Work in screen space so that spinning the body doesn't move the grid.
+    float rad=_sqrtf(x*x+y*y+1.e-8f);
+    float ground=0.f,stars=0.f,reflection=0.f,inc=0.f,mx0=0.f,my0=0.f;
+    float ca=_cosf(gridrot),sa=_sinf(gridrot);
+    float baseEl=mode>4.5f?floorangle:elev;
+    float planeH=(mode>3.5f && mode<4.5f)?0.f:plane;
+    float se=_sinf(baseEl),ce=_cosf(baseEl);
+    float camZ=dist*se+planeH,down=dist*se-y*ce;
+    float sight=0.f;
+    if(mode>2.5f && down*camZ>0.000001f){
+        float k=camZ/down;
+        float xx=x*k,zz=(1.f-k)*dist*ce-k*y*se;
+        float d2=xx*xx+zz*zz;
+        float soften=1.f-0.27f*lens/(0.65f+d2*0.14f);
+        float gu=gridscale*(ca*xx+sa*zz)*soften;
+        float gv=gridscale*(ca*zz-sa*xx)*soften;
+        float aa=px*gridscale*k;
+        float da=aa*dist/_fmaxf(_fabs(down),0.001f);
+        float aw=_sqrtf(bhSq(aa*ca)+bhSq(da*sa));
+        float bw=_sqrtf(bhSq(aa*sa)+bhSq(da*ca));
+        float grid=emBand(gu,aw,line)+emBand(gv,bw,line);
+        grid+=0.48f*(emBand(gu*0.25f,aw*0.25f,line*0.31f)+emBand(gv*0.25f,bw*0.25f,line*0.31f));
+        sight=bhS(_fabs(down)*1.1f)*bhS(_fabs(camZ)*2.5f);
+        ground=grid*amount*sight/(1.f+.0016f*d2);
+        if(mirror>.0001f && planeH>0.f && camZ>0.f){
+            float beta=_atan2f(dist*se+2.f*planeH,dist*ce);
+            inc=beta-baseEl;
+            float sn=_sinf(inc),cs=_cosf(inc);
+            float distanceM=_sqrtf(dist*dist+4.f*planeH*camZ);
+            float denom=_fmaxf(.01f,dist*cs-y*sn);
+            mx0=x*distanceM/denom;
+            my0=(dist*sn+y*cs)*distanceM/denom;
+            
+            if(mirrorStyle>.5f){my0=-my0;inc=0.f;}
+            float md=_sqrtf(mx0*mx0+my0*my0);
+            reflection=mirror*sight*bhS((6.5f-md)*1.5f);
+        }
+    }
+    if(mode>1.5f && mode<2.5f && amount>0.f){
+        float r=_fmaxf(rad-.78f,.085f);
+        float bend=1.f-lens*.26f/(r*rad+.04f);
+        float scaleSky=size*(.32f+.012f*dist);
+        float u=(ca*x+sa*y)*bend*scaleSky+4.21f;
+        float v=(ca*y-sa*x)*bend*scaleSky+2.41f+baseEl*.28f;
+        float ab=px*scaleSky*(1.f+lens*.29f/(r*r));
+        stars=amount*(.47f*bhStars(u,v,38.f,ab,53.1f)+.14f*bhStars(u,v,84.f,ab,12.4f));
+    }
+    float4 primary=to_float4(0.f,0.f,0.f,0.f);
+    float mr=0.f,mg=0.f,mb=0.f;
+    int steps=matte<.015f?1:4;
+    int extra=reflection>0.f?steps:0;
+    // Both passes use the same material, including animated rings, cloud cover and emissions.
+    for(int pass=0;pass<=extra;pass++){
+        float amt=pass==0?0.f:inc;
+        float u=(float)(pass-1);
+        float smear=matte*(.034f+.042f*_fabs(my0));
+        float sx=pass==0?x:mx0+smear*_cosf(2.39996f*u)*u*.32f;
+        float sy=pass==0?y:my0+smear*_sinf(2.39996f*u)*u*.7f;
+        float ax=sx*axisC-sy*axisS,ay=sy*axisC+sx*axisS;
+        float rc=_cosf(amt),rs=_sinf(amt);
+        float wy0=ly*axisC-lx*axisS;
+        float wy1=wy0*rc+lz*rs;
+        float wx0=lx*axisC+ly*axisS;
+        float sunX=wx0*axisC-wy1*axisS,sunY=wx0*axisS+wy1*axisC,sunZ=lz*rc-wy0*rs;
+        float4 col=materialPlanet(ax,ay,px,co,so,ci*rc-si*rs,si*rc+ci*rs,t,seed,freq,relief,level,clouds,bands,night,ambient,soft,shine,thick,rings,inner,span,shadow,rimLight,haloRad,sunrise,sunOff,flare,twilight,nightRim,aurora,curtain,bloom,cities,cloudDepth,cyclone,stormRadius,bolts,glint,lavaLight,cliffs,ringGlint,aurLat,aurTime,stormY,stormAngle,rollC,rollS,sunR,aurR,sunG,aurG,sunB,aurB,ty,size,power,0.f,sunX,sunY,sunZ,atmo,atr,dustr,tintr,atg,dustg,tintg,atb,dustb,tintb);
+        if(pass==0){primary=col;if(col.w>=.99999f)break;}
+        else {mr+=col.x;mg+=col.y;mb+=col.z;}
+    }
+    if(mode<.5f) return primary;
+    float through=1.f-primary.w;
+    float fade=reflection/(float)steps;
+    float fog=haze*(.028f+.069f*bhG(rad*.45f)+.019f*bhG(y*.58f))*(1.f+.22f*bhNoise(.68f*x+9.4f,y*.87f+21.7f,64.f));
+    float bgv=ground+stars+fog;
+    float red=primary.x+through*(1.f-_expf(-br*bgv-1.12f*mr*fade));
+    float green=primary.y+through*(1.f-_expf(-bg*bgv-1.12f*mg*fade));
+    float blue=primary.z+through*(1.f-_expf(-bb*bgv-1.12f*mb*fade));
+    return to_float4(red,green,blue,1.f);
+}
+
+__KERNEL__ void EmberPlanetKernel(__CONSTANTREF__ EP5Params *p, __TEXTURE2D_WRITE__ dst){
+    DEFINE_KERNEL_ITERATORS_XY(x,y)
+    if(x<p->nx && y<p->ny){
+        float u=(float)x+0.5f-p->px0;
+        float v=(p->flip>0?(float)(p->ny-1-y):(float)y)+0.5f-p->py0;
+        float4 result=to_float4(0.f,0.f,0.f,0.f);
+        for(int i=0;i<p->samples;i++){
+            float dx=(u+(p->samples==1?0.f:((i==0||i==2)?-0.25f:0.25f)))*p->px;
+            float dy=(v+(p->samples==1?0.f:(i<2?-0.25f:0.25f)))*p->px;
+            result+=renderPlanet(dx,dy,
+                p->px,
+                p->co,
+                p->so,
+                p->ci,
+                p->si,
+                p->t,
+                p->seed,
+                p->freq,
+                p->relief,
+                p->level,
+                p->clouds,
+                p->bands,
+                p->night,
+                p->ambient,
+                p->soft,
+                p->shine,
+                p->thick,
+                p->rings,
+                p->inner,
+                p->span,
+                p->shadow,
+                p->rimLight,
+                p->haloRad,
+                p->sunrise,
+                p->sunOff,
+                p->flare,
+                p->twilight,
+                p->nightRim,
+                p->aurora,
+                p->curtain,
+                p->bloom,
+                p->cities,
+                p->cloudDepth,
+                p->cyclone,
+                p->stormRadius,
+                p->bolts,
+                p->glint,
+                p->lavaLight,
+                p->cliffs,
+                p->ringGlint,
+                p->aurLat,
+                p->aurTime,
+                p->stormY,
+                p->stormAngle,
+                p->rollC,
+                p->rollS,
+                p->sunR,
+                p->aurR,
+                p->sunG,
+                p->aurG,
+                p->sunB,
+                p->aurB,
+                p->ty,
+                p->size,
+                p->power,
+                p->mode,
+                p->lx,
+                p->ly,
+                p->lz,
+                p->atmo,
+                p->atr,
+                p->dustr,
+                p->tintr,
+                p->atg,
+                p->dustg,
+                p->tintg,
+                p->atb,
+                p->dustb,
+                p->tintb,
+                p->amount,
+                p->gridscale,
+                p->line,
+                p->lens,
+                p->plane,
+                p->mirror,
+                p->matte,
+                p->dist,
+                p->haze,
+                p->mirrorStyle,
+                p->gridrot,
+                p->floorangle,
+                p->elev,
+                p->br,
+                p->bg,
+                p->bb,
+                p->axisC,
+                p->axisS);
+        }
+        result*=1.0f/(float)p->samples;
+        _tex2DVec4Write(dst,x,y,result);
+    }
+}
+]]
+function Process(req)
+    local function val(i) return i:GetValue(req).Value end
+    local scale=math.max(1,Scale or 1)
+    local attrs={
+        IMG_Document=self.Comp, IMG_Width=math.max(1,math.floor(Width/scale)),
+        IMG_Height=math.max(1,math.floor(Height/scale)),
+        IMG_XScale=XAspect, IMG_YScale=YAspect,
+        IMAT_OriginalWidth=Width, IMAT_OriginalHeight=Height,
+        IMG_Quality=not req:IsQuick(),IMG_MotionBlurQuality=not req:IsNoMotionBlur()
+    }
+    if not req:IsStampOnly() then attrs.IMG_ProxyScale=1 end
+    if SourceDepth and SourceDepth~=0 then attrs.IMG_Depth=SourceDepth end
+    local image=Image(attrs)
+    local node=DVIPComputeNode(req,"EmberPlanetKernel",EP5Source,"EP5Params",EP5Params)
+    if not (image and node) then OutImage:Set(req,nil) return end
+    local p=node:GetParamBlock(EP5Params)
+    local w,h=image.DataWindow:Width(),image.DataWindow:Height()
+    p.nx,p.ny=w,h
+    local seconds=(req.Time or 0)/math.max(val(ICycle),1)
+    local phase=val(IPhase)
+    local az=2*math.pi*((val(IOrbit)/360+seconds*val(ISpin)+phase)%1)
+    local tilt=math.rad(val(ITilt))
+    local roll=math.rad(val(IRoll))
+    local pt=ICenter:GetValue(req)
+    local kind=math.floor(val(IType)+0.5)
+    local radius=math.max(val(IRadius),0.003)
+    p.px0,p.py0=pt.X*w,pt.Y*h
+    p.ac,p.asn=math.cos(roll),math.sin(roll)
+    p.samples=val(ISampling)>0 and 4 or 1
+    p.flip=val(IFlip)>0 and 1 or 0
+    local ang=math.rad(val(ISunAngle))+roll
+    local ph=math.rad(val(ISunPhase))
+    local skies={{0.21,0.54,1,1},{1,0.51,0.23,0.55},{0.42,0.84,1,0.84},
+       {0.96,0.74,0.54,0.64},{1,0.19,0.03,0.62},{0.6,0.69,0.75,0}}
+    local air=skies[kind+1] or skies[1]
+    p.px=1/(h*radius)
+    p.co=math.cos(az)
+    p.so=math.sin(az)
+    p.ci=math.cos(tilt)
+    p.si=math.sin(tilt)
+    p.t=(seconds*val(IRate)+phase)%1
+    p.seed=(val(ISeed)*0.61803398875)%31
+    p.freq=val(IPattern)
+    p.relief=val(ITerrain)
+    p.level=val(IOcean)
+    p.clouds=val(IClouds)
+    p.bands=val(IBelt)
+    p.night=val(INight)
+    p.ambient=val(IAmbient)
+    p.soft=val(ISoftness)
+    p.shine=val(IShine)
+    p.thick=val(IWidthAtmo)
+    p.rings=val(IRings)
+    p.inner=val(IInner)
+    p.span=val(ISpan)
+    p.shadow=val(IRingShadow)
+    p.rimLight=val(IRim)
+    p.haloRad=val(IHalo)
+    p.sunrise=val(ISunrise)
+    p.sunOff=val(ISunOffset)
+    p.flare=val(IFlare)
+    p.twilight=val(ITwilight)
+    p.nightRim=val(IDarkRim)
+    p.aurora=val(IAurora)
+    p.curtain=val(ICurtain)
+    p.bloom=val(ICityGlow)
+    p.cities=val(IGridLights)
+    p.cloudDepth=val(ICloudDepth)
+    p.cyclone=val(ICyclone)
+    p.stormRadius=val(IStormSize)
+    p.bolts=val(IBolts)
+    p.glint=val(IOceanGlint)
+    p.lavaLight=val(ILavaGlow)
+    p.cliffs=val(IMountains)
+    p.ringGlint=val(IRingGlint)
+    p.aurLat=math.sin(math.rad(val(IAuroraLat)))
+    p.aurTime=2*math.pi*((seconds*val(IAuroraRate)+phase)%1)
+    p.stormY=math.sin(math.rad(val(IStormLat)))
+    p.stormAngle=math.rad(val(IStormLon))
+    p.rollC=math.cos(roll)
+    p.rollS=math.sin(roll)
+    p.sunR=val(ISunTintR)
+    p.aurR=val(IAuroraTintR)
+    p.sunG=val(ISunTintG)
+    p.aurG=val(IAuroraTintG)
+    p.sunB=val(ISunTintB)
+    p.aurB=val(IAuroraTintB)
+    p.ty=kind
+    p.size=radius
+    p.power=val(IPower)
+    p.mode=val(IEnvironment)
+    p.lx=math.cos(ang)*math.sin(ph)
+    p.ly=math.sin(ang)*math.sin(ph)
+    p.lz=math.cos(ph)
+    p.atmo=val(IAtmo)*air[4]
+    p.atr=val(IAirR)*air[1]
+    p.dustr=val(IDustR)
+    p.tintr=val(ITintR)
+    p.atg=val(IAirG)*air[2]
+    p.dustg=val(IDustG)
+    p.tintg=val(ITintG)
+    p.atb=val(IAirB)*air[3]
+    p.dustb=val(IDustB)
+    p.tintb=val(ITintB)
+    p.amount=val(ISkyPower)
+    p.gridscale=val(IGridDensity)
+    p.line=val(IGridLine)
+    p.lens=val(IDeflection)
+    p.plane=val(IPlaneDepth)
+    p.mirror=val(IReflection)
+    p.matte=val(IRoughness)
+    p.dist=val(IDistance)
+    p.haze=val(IHaze)
+    p.mirrorStyle=val(IMirrorMode)
+    p.gridrot=math.rad(val(IGridAngle))
+    p.floorangle=math.rad(val(IFloorAngle))
+    p.elev=tilt
+    p.br=val(ISkyR)
+    p.bg=val(ISkyG)
+    p.bb=val(ISkyB)
+    p.axisC=math.cos(roll)
+    p.axisS=math.sin(roll)
+    node:SetParamBlock(p)
+    node:AddOutput("dst",image)
+    if node:RunSession(req) then OutImage:Set(req,image) else OutImage:Set(req,nil) end
+end

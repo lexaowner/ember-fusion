@@ -1,0 +1,26 @@
+{
+    Tools = ordered() {
+        Perspective = EmberHorizon {
+            NameSet = true,
+            Inputs = {
+                Environment = Input { Value = 2 },
+                Elevation = Input { Value = 6 },
+                Roll = Input { Value = 0 },
+                Orbit = Input { Value = 5 },
+                Distance = Input { Value = 12.2 },
+                FrameY = Input { Value = 0.6 },
+                FloorAngle = Input { Value = 11 },
+                GridAngle = Input { Value = -2 },
+                GridDensity = Input { Value = 0.64 },
+                SkyPower = Input { Value = 0.16 },
+                Density = Input { Value = 1.08 },
+                Reflection = Input { Value = 0.39 },
+                MirrorMode = Input { Value = 1 },
+                Roughness = Input { Value = 0.12 },
+                PlaneDepth = Input { Value = 1.32 },
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "Perspective"
+}

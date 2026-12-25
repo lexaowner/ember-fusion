@@ -1,0 +1,27 @@
+{
+    Tools = ordered() {
+        Transit = EmberPlanet {
+            NameSet = true,
+            Inputs = {
+                Type = Input { Value = 0 },
+                Radius = Input { Value = 0.248 },
+                SunAngle = Input { Value = 8 },
+                SunPhase = Input { Value = 157 },
+                WidthAtmo = Input { Value = 0.029 },
+                Atmo = Input { Value = 1.66 },
+                Ambient = Input { Value = 0.003 },
+                Night = Input { Value = 0 },
+                Environment = Input { Value = 0 },
+                Rate = Input { Value = 0.06 },
+                Sunrise = Input { Value = 0 },
+                Flare = Input { Value = 0 },
+                Rim = Input { Value = 0.16 },
+                Aurora = Input { Value = 0 },
+                Cyclone = Input { Value = 0 },
+                DarkRim = Input { Value = 0 }
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "Transit"
+}

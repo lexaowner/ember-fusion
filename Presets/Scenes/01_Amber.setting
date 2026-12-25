@@ -1,0 +1,22 @@
+{
+    Tools = ordered() {
+        Amber = EmberHorizon {
+            NameSet = true,
+            Inputs = {
+                Orbit = Input { Value = 12 },
+                Elevation = Input { Value = 4.2 },
+                Roll = Input { Value = -7 },
+                Distance = Input { Value = 14.2 },
+                CamMove = Input { Value = 1 },
+                CamAmount = Input { Value = 0.47 },
+                FlowSpeed = Input { Value = 0.18 },
+                DiskPower = Input { Value = 1.32 },
+                Density = Input { Value = 1.62 },
+                LowerArc = Input { Value = 0.09 },
+                Flare = Input { Value = 1.37 },
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "Amber"
+}

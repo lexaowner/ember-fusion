@@ -1,0 +1,24 @@
+{
+    Tools = ordered() {
+        Aerial = EmberHorizon {
+            NameSet = true,
+            Inputs = {
+                Environment = Input { Value = 4 },
+                Elevation = Input { Value = 64 },
+                Roll = Input { Value = 20 },
+                Orbit = Input { Value = 25 },
+                Distance = Input { Value = 9.5 },
+                CamMove = Input { Value = 2 },
+                CycleFrames = Input { Value = 720 },
+                FlowSpeed = Input { Value = 0.25 },
+                DiskPower = Input { Value = 1.23 },
+                Density = Input { Value = 1.46 },
+                DiskWidth = Input { Value = 1.2 },
+                Deflection = Input { Value = 0.26 },
+                SkyPower = Input { Value = 0.27 },
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "Aerial"
+}

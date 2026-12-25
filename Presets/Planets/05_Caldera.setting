@@ -1,0 +1,28 @@
+{
+    Tools = ordered() {
+        Caldera = EmberPlanet {
+            NameSet = true,
+            Inputs = {
+                Type = Input { Value = 4 },
+                Seed = Input { Value = 44 },
+                Radius = Input { Value = 0.329 },
+                Clouds = Input { Value = 0.45 },
+                SunAngle = Input { Value = 40 },
+                SunPhase = Input { Value = 97 },
+                Night = Input { Value = 1.46 },
+                Atmo = Input { Value = 1.2 },
+                Rate = Input { Value = 0.15 },
+                Environment = Input { Value = 1 },
+                Flare = Input { Value = 0.25 },
+                Sunrise = Input { Value = 0.49 },
+                SunTintG = Input { Value = 0.26 },
+                SunTintB = Input { Value = 0.045 },
+                LavaGlow = Input { Value = 1.36 },
+                Halo = Input { Value = 0.31 },
+                Rim = Input { Value = 0.86 }
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "Caldera"
+}

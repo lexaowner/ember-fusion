@@ -1,0 +1,549 @@
+-- Ember Horizon 4.0  |  Fusion GPU source, no external footage
+-- World space disk. Angles in degrees, distance in units of the critical impact parameter.
+FuRegisterClass("EmberHorizon", CT_SourceTool, {
+    REGS_Name = "Ember Horizon", REGS_Category = "Fuses",
+    REGS_OpIconString = "EH4", REGS_OpDescription = "Orbit camera and lensed accretion disk",
+    REG_TimeVariant = true, REG_NoObjMatCtrls = true, REG_NoMotionBlurCtrls = true,
+    REG_Source_GlobalCtrls = true, REG_Source_SizeCtrls = true,
+    REG_Source_AspectCtrls = true, REG_Source_DepthCtrls = true,
+})
+function Create()
+    local function slider(name, id, value, lo, hi, minValue, maxValue, integer)
+        return self:AddInput(name,id,{
+            LINKID_DataType="Number", INPID_InputControl="SliderControl",
+            INP_Default=value, INP_MinScale=lo, INP_MaxScale=hi,
+            INP_MinAllowed=minValue or lo, INP_MaxAllowed=maxValue or hi,
+            INP_Integer=integer or false
+        })
+    end
+    local function list(name,id,value,options)
+        local tags={LINKID_DataType="Number", INPID_InputControl="ComboControl", INP_Integer=true,INP_Default=value}
+        for _,option in ipairs(options) do table.insert(tags,{CCS_AddString=option}) end
+        return self:AddInput(name,id,tags)
+    end
+    local function color(name,id,group,r,g,b)
+        local function channel(label, suffix, idx, default)
+            return self:AddInput(label,id..suffix,{
+                LINKID_DataType="Number", INPID_InputControl="ColorControl",
+                INP_MinScale=0,INP_MaxScale=1,INP_MinAllowed=0,INP_MaxAllowed=1,INP_Default=default,
+                IC_ControlGroup=group,IC_ControlID=idx,ICS_Name=name
+            })
+        end
+        return channel("Red","R",0,r),channel("Green","G",1,g),channel("Blue","B",2,b)
+    end
+    CameraPad=self:AddInput("Drag to orbit","OrbitPad",{
+        LINKID_DataType="Point", INPID_InputControl="OffsetControl",
+        INPID_PreviewControl="CrosshairControl", INP_DefaultX=0.5,INP_DefaultY=0.5
+    })
+    InOrbit=slider("Orbit (deg)","Orbit",12,-180,180,-7200,7200)
+    InElev=slider("Elevation (deg)","Elevation",5,-90,90)
+    InRoll=slider("Roll (deg)","Roll",-7,-180,180,-7200,7200)
+    InDistance=slider("Distance","Distance",10.5,3,24,2.5,120)
+    InZoom=slider("Zoom","CamZoom",1,0.25,4,0.05,24)
+    InShiftX=slider("Frame X","FrameX",0.5,0,1,-3,4)
+    InShiftY=slider("Frame Y","FrameY",0.5,0,1,-3,4)
+
+    self:BeginControlNest("Camera motion","OrbitMotion",true)
+    InMove=list("Move","CamMove",0,{"Manual","Low flyby","Orbit 360","Horizon dive"})
+    InLength=slider("Cycle (frames)","CycleFrames",360,1,1440,1,36000,true)
+    InCamSpeed=slider("Camera speed","CamRate",1,-3,3,-20,20)
+    InCamOffset=slider("Camera phase","CamPhase",0,0,1)
+    InAmp=slider("Motion amount","CamAmount",1,0,2)
+    self:EndControlNest()
+
+    self:BeginControlNest("Accretion disk","DiskGroup",true)
+    DiskR,DiskG,DiskB=color("Plasma","Disk",1,1.0,0.288,0.042)
+    InDensity=slider("Gas density","Density",1,0,4,0,12)
+    InPower=slider("Brightness","DiskPower",1.0,0,4,0,10)
+    InGlow=slider("Glow","HaloPower",1,0,3,0,10)
+    InRing=slider("Photon ring","RingPower",1,0,3)
+    InLower=slider("Lower arc","LowerArc",0.58,0,1.6)
+    InStreak=slider("Lens flare","Flare",1,0,3)
+    InFog=slider("Haze","Haze",0.66,0,3)
+    InWidth=slider("Disk width","DiskWidth",1.0,0.15,2.5)
+    InThickness=slider("Edge thickness","EdgeThick",1,0.2,3)
+    InRough=slider("Turbulence","Turbulence",1,0,2)
+    InFlow=slider("Plasma speed","FlowSpeed",0.16,-3,3,-20,20)
+    InTime=slider("Plasma phase","FlowPhase",0,0,1)
+    self:EndControlNest()
+    self:BeginControlNest("Plane and sky","GroundGroup",true)
+    InSky=list("Environment","Environment",3,{"Disk plane","Below disk","Perspective","Black","Stars","Transparent"})
+    BgR,BgG,BgB=color("Grid / stars","Sky",2,1.0,0.88,0.77)
+    InSkyPower=slider("Grid / star light","SkyPower",0.12,0,1,0,6)
+    InGrid=slider("Grid density","GridDensity",0.56,0.08,3)
+    InLine=slider("Line width","GridLine",1,0.1,5)
+    InRotation=slider("Grid angle","GridAngle",30,-180,180,-3600,3600)
+    InLens=slider("Grid / star warp","Deflection",0.0,0,1)
+    InHeight=slider("Plane depth","PlaneDepth",1.42,1.01,5,1.01,25)
+    InFloor=slider("Perspective tilt","FloorAngle",18,1,89)
+    InMirror=slider("Reflection","Reflection",0,0,1)
+    InMatte=slider("Surface roughness","Roughness",0,0,2)
+    InType=list("Mirror mode","MirrorMode",0,{"Reflected camera","Inverted image"})
+    self:EndControlNest()
+    InQuality=list("Sampling","Sampling",0,{"Preview 1x","Fine 4x"})
+    InFlip=list("Vertical axis","FlipImage",0,{"Fusion","Flip Y"})
+    OutImage=self:AddOutput("Output","Output",{LINKID_DataType="Image",LINK_Main=1})
+end
+
+EH3Params=[[
+int nx; int ny; int flip; int samples; float px; float py;
+float rc;
+float rs;
+float dist;
+float el;
+float orbit;
+float ac;
+float asine;
+float phase;
+float rough;
+float density;
+float lower;
+float streak;
+float fog;
+float height;
+float floorangle;
+float gridrot;
+float line;
+float mirror;
+float matte;
+float mirrorStyle;
+float spread;
+float thick;
+float ring;
+float power;
+float glow;
+float mode;
+float lens;
+float pixel;
+float gridscale;
+float bgpower;
+float cr;
+float cg;
+float cb;
+float br;
+float bg;
+float bb;
+]]
+EH3Source=[[
+__DEVICE__ float bhSq(float v){return v*v;}
+__DEVICE__ float bhG(float v){return _expf(-v*v);}
+__DEVICE__ float bhSat(float v){return _fminf(1.0f,_fmaxf(0.0f,v));}
+__DEVICE__ float bhS(float v){v=bhSat(v);return v*v*(3.0f-2.0f*v);}
+__DEVICE__ float bhFr(float v){return v-_floorf(v);}
+__DEVICE__ float bhHash(float a, float b){
+    float p=bhFr(a*0.1031f), q=bhFr(b*0.1030f), r=bhFr(a*0.0973f);
+    float d=p*(q+33.33f)+q*(r+33.33f)+r*(p+33.33f);
+    return bhFr((p+q+2.0f*d)*(r+d));
+}
+__DEVICE__ float bhNoise(float a,float b,float period){
+    float u=_floorf(a),v=_floorf(b);
+    float s=bhS(a-u),t=bhS(b-v);
+    u=u-period*_floorf(u/period);
+    float w=(u+1.0f>=period)?0.0f:u+1.0f;
+    return ((1.0f-s)*bhHash(u,v)+s*bhHash(w,v))*(1.0f-t)+((1.0f-s)*bhHash(u,v+1.0f)+s*bhHash(w,v+1.0f))*t-0.5f;
+}
+// Orbiting filaments. Each layer completes a whole number of turns per cycle.
+__DEVICE__ float bhFlow(float u, float v, float phase, float warp){
+    float a=bhNoise(8.0f*(u-phase),v*0.53f+86.4f,8.0f);
+    float b=bhNoise(22.0f*(u-phase)+0.76f*a,v*1.5f+warp*a+7.3f,22.0f);
+    float z=v+warp*(0.5f*a+0.23f*b);
+    float c=bhNoise(46.0f*(u-phase)+b,z*3.3f,46.0f);
+    float d=bhNoise(78.0f*(u-phase)+c,z*7.5f+0.5f*b,78.0f);
+    float e=bhNoise(113.0f*(u-phase),z*15.1f+0.75f*c,113.0f);
+    return 0.64f*a+0.55f*b+0.4f*c+0.28f*d+0.12f*e;
+}
+__DEVICE__ float bhStars(float x,float y,float den,float aa,float seed){
+    x*=den;y*=den;
+    float ix=_floorf(x),iy=_floorf(y);
+    float n=bhHash(ix+seed,iy+8.0f);
+    if(n<0.69f)return 0.0f;
+    float dx=bhFr(x)-0.16f-0.68f*bhHash(ix+13.0f,iy+seed);
+    float dy=bhFr(y)-0.16f-0.68f*bhHash(ix+seed,iy+19.0f);
+    float ss=(0.24f+0.72f*bhSq((n-0.69f)*3.2258f))*0.00031f*den;
+    float area=ss*ss+bhSq(aa*den*0.83f);
+    float d=(dx*dx+dy*dy)/area;
+    return (0.22f+5.4f*bhSq((n-0.69f)*3.2258f))*(1.9f*_expf(-d)+0.074f*_expf(-0.067f*d))*ss*ss/area;
+}
+__DEVICE__ float emSoftMin(float a,float b,float k){
+    float h=_fmaxf(k-_fabs(a-b),0.0f);
+    return _fminf(a,b)-h*h*0.25f/k;
+}
+__DEVICE__ float emBand(float u,float footprint,float thick){
+    float a=_fabs(bhFr(u+0.5f)-0.5f);
+    float width=0.002f*thick+footprint*0.66f;
+    return (bhG(a/width)+0.11f*bhG(a/(width*2.8f)))*bhS((0.15f-footprint)*10.0f);
+}
+// Density carried by shearing streams. The inner and outer streams travel at different rates.
+__DEVICE__ float emDust(float a,float h,float phase,float detail,float billow){
+    float w=bhNoise(8.0f*(a-phase*2.0f)+1.9f*h,4.1f*h+21.52f,8.0f);
+    float s=bhNoise(13.0f*(a-phase)+5.2f*h,10.0f*h+15.38f+0.45f*w,13.0f);
+    float altitude=h+detail*billow*(0.103f*s+0.06f*w);
+    float u=a+0.49f*h+detail*billow*(0.012f*s-0.009f*w);
+    float body=bhFlow(u,altitude*7.5f+68.72f,phase,1.98f*billow);
+    float shear=bhNoise((a-phase)*55.0f+h*17.0f+1.8f*s,altitude*23.0f+18.5f+w,55.0f);
+    float cloud=bhNoise((a-phase)*94.0f+h*41.0f+2.5f*shear,altitude*54.0f+14.5f+2.0f*body,94.0f);
+    float subgrain=bhNoise((a-phase)*257.0f+h*148.0f+3.0f*cloud,altitude*118.0f+74.3f+shear*2.0f,257.0f);
+    float micro=bhNoise((a-phase)*712.0f+h*392.0f+2.4f*subgrain,altitude*299.0f+7.31f+cloud*2.4f,712.0f);
+    float f=bhNoise((u-phase)*151.0f+body*2.0f,altitude*181.0f+body,151.0f);
+    float swirl=bhNoise(41.0f*(u-phase)+billow*body,altitude*37.0f+32.25f+0.5f*f,41.0f);
+    return 0.26f*w+0.56f*s+0.93f*body+0.45f*swirl+0.37f*f+0.65f*shear+0.49f*cloud+0.25f*subgrain+0.155f*micro;
+}
+// Scalar optical intensity. The foreground gas also absorbs the lensed far side.
+__DEVICE__ float emGas(float x,float y,float elev,float az,float t,float dens,float thick,float spread,float detail,float ring,float glow,float lower,float blur){
+    float s=_fabs(_sinf(elev));
+    float flip=elev<0.0f?-1.0f:1.0f;
+    y*=flip;
+    float ax=_fabs(x),rad=_sqrtf(x*x+y*y+0.00000001f), q=rad-1.0f;
+    float face=bhS((s-0.05f)*1.45f);
+    float h=_sqrtf(s*s+bhSq(0.047f*thick+blur));
+    float belt=bhG(y/(0.15f+0.24f*s));
+    float tangent=bhG((ax-1.02f)/0.42f)*belt;
+    float ratio=y/h;
+    float ellipse=_sqrtf(x*x+ratio*ratio+0.000003f);
+    float dop=1.0f-0.15f*x*(1.0f-s)/(0.7f+0.5f*rad);
+    
+    float back=0.0f,front=0.0f,absorb=0.0f;
+    float aura=0.0f;
+    
+    // Use the same disk coordinates on both sides of the line of nodes.
+    // Only bend the farther sheet once it has left the tangent region.
+    float wing=bhS((ax-0.93f)*3.4f);
+    float zone=0.048f*thick+0.12f*s+h*(0.24f+0.30f*ax);
+    float cover=bhS(0.5f-y/(0.063f*thick+0.12f*s+0.0001f));
+    float bend=bhS((y/zone-0.15f)*0.98f);
+    float joinWeight=wing*(1.0f-bend);
+    cover+=joinWeight*(1.0f-cover);
+    float opening=(0.14f+0.86f*s);
+    
+    float za=_fmaxf(0.00005f,q)/opening, zb=_fmaxf(0.00005f,ellipse-1.0f);
+    float zfar=za*zb/_sqrtf(za*za+zb*zb);
+    float azblend=bhS((s-0.39f)*4.8f);
+    
+    zfar=zfar*(1.0f-azblend)+azblend*(ellipse-1.0f);
+    float projected=ellipse-1.0f;
+    float junc=bhS((_fabs(y)-0.008f)/0.18f);
+    zfar=zfar*(1.0f-(1.0f-junc)*azblend)+(1.0f-junc)*azblend*projected;
+    zfar+=_fminf(0.0f,q)/opening;
+    float rd=1.0f+zfar;
+    if(q> -0.17f && zfar<6.0f*spread && cover<1.0f){
+        float va=y*(1.0f-azblend+azblend/h);
+        float common=wing*(1.0f-bhS((y/zone-0.30f)*0.68f));
+        va+=common*(ratio-va);
+        zfar+=common*(projected-zfar);
+        rd=1.0f+zfar;
+        float a=az+0.159154943f*_atan2f(-x,va);
+        float z=zfar/spread;
+        float l=_logf(_fmaxf(0.84f,rd));
+        float clumps=bhSat(0.09f+0.95f*tangent+0.96f*face+bhS((ax-0.72f)*2.1f));
+        float ed=emDust(a,l,t,detail,0.30f+clumps*0.70f);
+        float w=bhNoise(12.0f*(a-t),l*6.0f+52.8f,12.0f);
+        float zr=z-detail*(0.023f+0.13f*clumps)*(0.73f*ed+0.42f*w)*bhS(0.13f+3.1f*z);
+        float str=zr+(0.016f*detail*ed);
+        float fil=0.61f*_sinf(25.0f*str+1.13f)+0.30f*_sinf(53.0f*str+2.73f)+0.10f*_sinf(138.0f*str);
+        float amp=_expf(detail*((0.84f+1.17f*clumps)*ed+(1.0f-clumps*0.7f)*fil));
+        float temp=bhS((5.8f-z)*0.92f)/(1.0f+1.96f*_fmaxf(0.0f,z)+1.8f*z*z);
+        float tau=0.89f*dens*temp*amp*bhS((zr+0.02f)*13.0f);
+        float hot=(1.0f+0.95f*tangent*(1.0f-face))*(0.38f+0.53f*face+0.27f*belt*(1.0f-face));
+        float blackbody=(1.73f*temp+1.21f*bhG((z-0.12f)*4.9f)+0.34f);
+        back=hot*blackbody*(1.0f-_expf(-tau))*(1.0f-cover)*_expf((0.16f+0.44f*clumps)*detail*ed)*bhS((q+0.025f)*42.0f);
+        aura+=hot*0.19f*bhG(z*1.63f)*(1.0f-cover)*bhS((q+0.17f)*5.6f);
+    }
+    float z=(ellipse-1.0f)/spread;
+    if(z> -0.45f && z<6.0f && cover>0.0f){
+        float a=az+0.5f+0.159154943f*_atan2f(x,-ratio);
+        float l=_logf(_fmaxf(0.75f,ellipse));
+        float ed=emDust(a,l,t,detail,1.0f);
+        float w=bhNoise(25.0f*(a-t)+0.69f*ed,11.2f*l+7.84f,25.0f);
+        float zr=z-0.087f*detail*(ed+0.42f*w)*bhS(0.15f+2.3f*z);
+        float temp=bhS((5.8f-z)*0.93f)/(1.0f+2.74f*_fmaxf(0.0f,z)+1.28f*z*z);
+        float filament=_expf(detail*(1.98f*ed+0.57f*w+0.135f*_sinf(81.0f*zr)));
+        float volume=bhS((zr+0.040f)*12.1f);
+        float tau=dens*temp*filament*volume*1.13f;
+        float hot=(1.0f+0.78f*tangent*(1.0f-face))*(1.0f-0.14f*face);
+        float bb=(2.0f*temp+1.27f*bhG((z-0.09f)*5.4f)+0.42f);
+        front=cover*hot*bb*(1.0f-_expf(-tau))*_expf(0.51f*detail*ed);
+        absorb=cover*(1.0f-_expf(-tau*3.8f));
+        aura+=0.23f*bhG(z*1.85f)*cover*bhS((z+0.45f)*2.5f);
+    }
+    if(azblend>0.0f){
+        float airH=1.0f-azblend*(1.0f-h);
+        float vhi=y/(h+(airH-h)*bend);
+        float radius2=_sqrtf(x*x+vhi*vhi+0.000003f);
+        float a=az+0.159154943f*_atan2f(-x,vhi);
+        float hd=(radius2-1.0f)/spread;
+        float l=_logf(_fmaxf(0.75f,radius2));
+        float ed=emDust(a,l,t,detail,1.0f);
+        float zr=hd-detail*0.078f*ed*bhS(0.14f+2.1f*hd);
+        float temp=bhS((5.85f-hd)*0.94f)/(1.0f+1.97f*_fmaxf(hd,0.0f)+1.45f*hd*hd);
+        float tau=1.15f*dens*temp*bhS((zr+0.024f)*24.0f)*_expf(1.94f*detail*ed);
+        float lum=(1.76f*temp+1.26f*bhG((hd-0.087f)*6.5f)+0.51f)*(1.0f-_expf(-tau))*_expf(0.64f*ed*detail);
+        front=front*(1.0f-azblend)+azblend*lum;
+        back*=(1.0f-azblend);
+        absorb=absorb*(1.0f-azblend)+azblend*(1.0f-_expf(-tau*2.0f));
+    }
+    float hEdge=0.016f*thick+blur;
+    float edge=(_sqrtf(_fmaxf(0.0f,1.0f-x*x))*h+y);
+    float bright=bhG(edge/(hEdge+0.012f*thick))*bhS((1.26f-ax)*4.7f);
+    float thread=0.0f;
+    if(ax<1.26f && _fabs(edge)<0.25f*thick){
+        float e=bhFlow(az+0.16f*x-0.35f*edge,edge*16.0f+34.61f,t,1.25f);
+        thread=(1.0f-face)*bright*(0.90f+0.35f*bhG(x))*_expf(detail*1.30f*e)*bhSat(dens*1.8f);
+    }
+    float re=bhG(q/(0.0052f+blur));
+    
+    float farGlow=0.0f;
+    if(_fabs(q)<0.46f){
+        float angle=az+0.15915494f*_atan2f(x,y);
+        float ed=bhNoise((angle-t)*12.0f,19.8f*q+33.71f,12.0f);
+        float d=q-detail*0.009f*ed;
+        float fine=0.52f*bhG((d-0.026f)/(0.019f+blur))+0.21f*bhG((d-0.065f)/(0.015f+blur))+0.095f*bhG((d-0.113f)/(0.026f+blur));
+        float f=bhS((d+0.006f)*130.0f)*_expf(-_fmaxf(0.0f,d)*12.5f);
+        farGlow=(fine+f*0.57f)*(1.0f+ed*0.44f);
+    }
+    float bottom=bhS((-y-0.10f-0.26f*s)*3.9f);
+    float gap=bhSat(bottom*lower+(1.0f-bottom)*bhS((y+0.13f)*4.0f)*0.70f);
+    gap=gap*(1.0f-face)+0.48f*face;
+    float rim=ring*gap*(re*2.1f+0.31f*bhG(q/(0.013f+blur))+farGlow*1.12f)*bhSat(1.66f*dens);
+    float underside=1.0f-(1.0f-face)*bhS(-y*5.4f)*bhS(s*6.0f)*bhG((rad-1.0f)*5.0f);
+    float core=back*(1.0f-absorb*bhS(-y*5.0f))+rim*underside*(1.0f-absorb)*(1.0f-azblend)+front+thread;
+    aura+=0.045f*bhG(q*4.3f)+0.41f*tangent*(1.0f-face)+0.094f*bhG((y+h)*3.2f)*bhG(x*0.81f);
+    aura+=0.11f*bhG(y/(0.16f+h*1.42f))*bhG(ax/2.88f);
+    aura+=0.042f*bhG(y/(0.14f+0.48f*s))*bhG(x/2.34f);
+    float halo=glow*bhSat(dens)*(aura+0.056f*bhG((rad-1.0f)*1.76f));
+    return core*dop+halo;
+}
+__DEVICE__ float4 emberRender(float dx,float dy,float rc,float rs,float dist,float el,float orbit,float ac,float asine,float phase,float rough,float density,float lower,float streak,float fog,float height,float floorangle,float gridrot,float line,float mirror,float matte,float mirrorStyle,float spread,float thick,float ring,float power,float glow,float mode,float lens,float pixel,float gridscale,float bgpower,float cr,float cg,float cb,float br,float bg,float bb){
+    float x=dx*rc-dy*rs, y=dy*rc+dx*rs;
+    float rad=_sqrtf(0.0000001f+x*x+y*y);
+    float skyMask=bhS((rad-0.99f)*55.0f);
+    float az=orbit*0.159154943f;
+    float src=emGas(x,y,el,az,phase,density,thick,spread,rough,ring,glow,lower,0.0f);
+    float incl=_fabs(_sinf(el));
+    if(incl<0.019f){
+        float opposite=emGas(x,-y,el,az,phase,density,thick,spread,rough,ring,glow,lower,0.0f);
+        src+=(opposite-src)*0.5f*(1.0f-bhS(incl/0.019f));
+    }
+    float motion=1.0f+0.072f*_sinf(phase*18.849556f)+0.048f*_cosf(phase*31.415926f);
+    float flare=bhG(dy*9.0f)*0.072f*bhG(dx*0.87f)+0.19f*bhG(dy*6.0f)*bhG(dx*0.86f);
+    flare+=0.23f*bhG(rad*3.3f)+0.021f*bhG(dy*1.32f)*bhG(dx*0.22f);
+    src+=streak*flare*motion*bhSat(density)*(0.10f+0.90f*bhG(incl*4.5f));
+    src+=0.064f*streak*bhG(dy*8.0f)*bhG(dx/1.48f)*bhSat(density);
+    float ground=0.0f,reflection=0.0f;
+    float a=orbit+gridrot;
+    float ca=_cosf(a),sa=_sinf(a);
+    float baseEl=mode<1.5f ? el : floorangle;
+    float planeH=mode<0.5f?0.0f:height;
+    float se=_sinf(baseEl),ce=_cosf(baseEl);
+    float camZ=dist*se+planeH, down=dist*se-y*ce;
+    float sight=0.0f;
+    if(down*camZ>0.000001f && mode<2.5f){
+        float k=camZ/down;
+        float xx=x*k;
+        float zz=(1.0f-k)*dist*ce-k*y*se;
+        float d2=xx*xx+zz*zz;
+        float soften=1.0f-0.27f*lens/(0.65f+d2*0.14f);
+        float gu=gridscale*(ca*xx+sa*zz)*soften;
+        float gv=gridscale*(ca*zz-sa*xx)*soften;
+        float aa=pixel*gridscale*k;
+        float da=aa*dist/_fmaxf(_fabs(down),0.001f);
+        float aw=_sqrtf(bhSq(aa*ca)+bhSq(da*sa));
+        float bw=_sqrtf(bhSq(aa*sa)+bhSq(da*ca));
+        float grid=emBand(gu,aw,line)+emBand(gv,bw,line);
+        grid+=0.48f*(emBand(gu*0.25f,aw*0.25f,line*0.31f)+emBand(gv*0.25f,bw*0.25f,line*0.31f));
+        sight=bhS(_fabs(down)*1.1f)*bhS(_fabs(camZ)*2.5f);
+        // Occlude the plane behind even the dim outer gas.
+        float diskH=_sqrtf(incl*incl+bhSq(thick*0.047f));
+        float footprint=_sqrtf(x*x+bhSq(y/diskH));
+        float extinction=bhSat(2.0f*density)*bhS((1.0f+5.55f*spread-footprint)/(2.45f*spread));
+        ground=(1.0f-extinction)*grid*bgpower*sight/(1.0f+0.0016f*d2)*skyMask/(1.0f+6.0f*src);
+    }
+    if(mirror>0.0001f && mode>0.5f && mode<2.5f && sight>0.0f && skyMask>0.0f && camZ>0.0f){
+        float beta=_atan2f(dist*se+2.0f*planeH,dist*ce);
+        float inc=beta-baseEl;
+        float sn=_sinf(inc),cs=_cosf(inc);
+        float d=_sqrtf(dist*dist+4.0f*planeH*camZ);
+        float denom=_fmaxf(0.01f,dist*cs-y*sn);
+        float mx=x*d/denom;
+        float my=(dist*sn+y*cs)*d/denom;
+        float mel=el+inc;
+        if(mirrorStyle>0.5f){my=-my;mel=el;}
+        float md=_sqrtf(mx*mx+my*my);
+        if(md<7.3f && (md<1.64f||_fabs(my)<1.0f+5.5f*_fabs(_sinf(mel)))){
+            float smear=matte*(0.023f+0.026f*_fabs(my));
+            float j=0.0f;
+            int steps=matte<0.015f?1:5;
+            for(int n=0;n<steps;n++){
+                float u=(float)n;
+                float sx=mx+smear*_cosf(2.39996f*u)*u*0.26f;
+                float sy=my+smear*_sinf(2.39996f*u)*u*0.57f;
+                j+=emGas(sx,sy,mel,az,phase,density,thick,spread,rough,ring,glow,lower,smear*0.24f);
+            }
+            j/=(float)steps;
+            reflection=j*mirror*sight*skyMask*bhS((7.3f-md)*0.65f)/(1.0f+6.0f*src);
+        }
+    }
+    float stars=0.0f;
+    if(mode>3.5f && mode<4.5f && skyMask>0.0f){
+        float angle=_atan2f(rad,dist)-lens*0.41f/_fmaxf(rad-0.78f,0.045f);
+        float cc=_cosf(angle),ss=_sinf(angle);
+        float wz=-cc*_sinf(el)+ss*y/rad*_cosf(el);
+        float wx=-cc*_cosf(el)-ss*y/rad*_sinf(el);
+        float wy=ss*x/rad;
+        float lon=bhFr(az+_atan2f(wy,wx)*0.15915494f);
+        float lat=0.15915494f*_atan2f(wz,_sqrtf(wx*wx+wy*wy));
+        float ab=pixel*(1.0f/dist+lens*0.44f/bhSq(rad-0.78f))*0.15915494f;
+        stars=skyMask*bgpower*(bhStars(lon,lat,260.0f,ab,53.1f)+0.5f*bhStars(lon,lat,479.0f,ab,12.4f))/(1.0f+5.0f*src);
+    }
+    float cloud=bhNoise(dx*0.63f+0.05f*_sinf(6.283185f*phase)+35.0f,dy*0.86f+4.71f,64.0f);
+    float haze=fog*(0.032f+0.056f*bhG(rad/3.8f)+0.035f*bhG(y*0.83f)*bhG(x*0.38f))*(1.0f+0.23f*cloud)*(0.42f+0.58f*bhS((rad-0.48f)*1.29f));
+    float flux=power*src;
+    float tip=0.025f*flux*flux;
+    float refl=power*reflection;
+    float bgv=ground+stars;
+    float red=1.0f-_expf(-cr*(1.33f*flux+haze)-tip-bgv*br);
+    float green=1.0f-_expf(-cg*(1.33f*flux+1.66f*haze)-tip-bgv*bg);
+    float blue=1.0f-_expf(-cb*(1.33f*flux+3.10f*haze)-tip-bgv*bb);
+    float rm=0.017f*refl*refl;
+    red+=0.64f*(1.0f-red)*(1.0f-_expf(-cr*refl-rm));
+    green+=0.64f*(1.0f-green)*(1.0f-_expf(-cg*refl-rm));
+    blue+=0.64f*(1.0f-blue)*(1.0f-_expf(-cb*refl-rm));
+    float alpha=mode>4.5f?_fmaxf(1.0f-skyMask,_fmaxf(red,_fmaxf(green,blue))):1.0f;
+    return to_float4(red,green,blue,alpha);
+}
+
+__KERNEL__ void EmberHorizonKernel(__CONSTANTREF__ EH3Params *params, __TEXTURE2D_WRITE__ dst)
+{
+    DEFINE_KERNEL_ITERATORS_XY(x, y)
+    if(x<params->nx && y<params->ny){
+        float px=(float)x+0.5f-params->px;
+        float py=(params->flip==1 ? (float)(params->ny-y-1) : (float)y)+0.5f-params->py;
+        float4 outPixel=to_float4(0.0f,0.0f,0.0f,0.0f);
+        for(int s=0;s<params->samples;s++){
+            float rx=params->samples==1?0.0f:((s==0||s==2)?-0.25f:0.25f);
+            float ry=params->samples==1?0.0f:(s<2?-0.25f:0.25f);
+            float dx=(px+rx)*params->pixel;
+            float dy=(py+ry)*params->pixel;
+            float4 sampleValue=emberRender(dx,dy,
+                params->rc,
+                params->rs,
+                params->dist,
+                params->el,
+                params->orbit,
+                params->ac,
+                params->asine,
+                params->phase,
+                params->rough,
+                params->density,
+                params->lower,
+                params->streak,
+                params->fog,
+                params->height,
+                params->floorangle,
+                params->gridrot,
+                params->line,
+                params->mirror,
+                params->matte,
+                params->mirrorStyle,
+                params->spread,
+                params->thick,
+                params->ring,
+                params->power,
+                params->glow,
+                params->mode,
+                params->lens,
+                params->pixel,
+                params->gridscale,
+                params->bgpower,
+                params->cr,
+                params->cg,
+                params->cb,
+                params->br,
+                params->bg,
+                params->bb);
+            outPixel+=sampleValue;
+        }
+        outPixel*=1.0f/(float)params->samples;
+        _tex2DVec4Write(dst,x,y,outPixel);
+    }
+}
+]]
+function Process(req)
+    local function val(i) return i:GetValue(req).Value end
+    local scale=math.max(1,Scale or 1)
+    local attrs={
+        IMG_Document=self.Comp, IMG_Width=math.max(1,math.floor(Width/scale)),
+        IMG_Height=math.max(1,math.floor(Height/scale)),
+        IMG_XScale=XAspect, IMG_YScale=YAspect,
+        IMAT_OriginalWidth=Width, IMAT_OriginalHeight=Height,
+        IMG_Quality=not req:IsQuick(),IMG_MotionBlurQuality=not req:IsNoMotionBlur()
+    }
+    if not req:IsStampOnly() then attrs.IMG_ProxyScale=1 end
+    if SourceDepth and SourceDepth~=0 then attrs.IMG_Depth=SourceDepth end
+    local image=Image(attrs)
+    local node=DVIPComputeNode(req,"EmberHorizonKernel",EH3Source,"EH3Params",EH3Params)
+    if not (image and node) then OutImage:Set(req,nil) return end
+    local p=node:GetParamBlock(EH3Params)
+    local w,h=image.DataWindow:Width(),image.DataWindow:Height()
+    p.nx,p.ny=w,h
+    local pad=CameraPad:GetValue(req)
+    local yaw=val(InOrbit)+(pad.X-0.5)*360
+    local pitch=val(InElev)+(pad.Y-0.5)*180
+    local roll=val(InRoll)
+    local dist=val(InDistance)
+    local move=math.floor(val(InMove)+0.5)
+    local time=(req.Time or 0)/math.max(1,math.floor(val(InLength)+0.5))
+    local amp=val(InAmp)
+    local k=2*math.pi*((time*val(InCamSpeed)+val(InCamOffset))%1)
+    if move==1 then
+        yaw=yaw+12*amp*math.sin(k)
+        pitch=pitch-3.0*amp*math.cos(k)
+        roll=roll-3*amp*math.sin(k-0.47)
+        dist=dist+1.2*amp*math.cos(k+1.3)
+    elseif move==2 then
+        yaw=yaw+math.deg(k)
+        pitch=pitch+amp*6*math.sin(k)
+    elseif move==3 then
+        local push=amp*(1-math.cos(k))*0.5
+        yaw=yaw+9*amp*math.sin(k)
+        pitch=pitch*(1-push)
+        dist=dist*(1-0.64*push)
+        roll=roll+14*push
+    end
+    dist=math.max(2.5,dist)
+    p.dist=dist
+    p.orbit=math.rad(yaw%360)
+    p.el=math.rad(math.max(-90,math.min(90,pitch)))
+    p.ac,p.asine=math.cos(p.orbit),math.sin(p.orbit)
+    p.rc,p.rs=math.cos(math.rad(roll)),math.sin(math.rad(roll))
+    p.pixel=dist/(1.08*w*math.max(0.05,val(InZoom)))
+    p.px,p.py=w*val(InShiftX),h*val(InShiftY)
+    p.flip=val(InFlip)>0.5 and 1 or 0
+    p.samples=val(InQuality)>0.5 and 4 or 1
+    p.phase=(time*val(InFlow)+val(InTime))%1
+    p.cr,p.cg,p.cb=val(DiskR),val(DiskG),val(DiskB)
+    p.br,p.bg,p.bb=val(BgR),val(BgG),val(BgB)
+    p.mode=math.floor(val(InSky)+0.5)
+    p.bgpower=val(InSkyPower)
+    p.lens=val(InLens)
+    p.gridscale=math.max(0.08,val(InGrid))
+    p.density=val(InDensity)
+    p.lower=val(InLower)
+    p.streak=val(InStreak)
+    p.fog=p.mode==5 and 0 or val(InFog)
+    p.height=val(InHeight)
+    p.floorangle=math.rad(val(InFloor))
+    p.gridrot=math.rad(val(InRotation))
+    p.line=val(InLine)
+    p.mirror=val(InMirror)
+    p.matte=val(InMatte)
+    p.mirrorStyle=val(InType)
+    p.spread=math.max(0.15,val(InWidth))
+    p.thick=math.max(0.2,val(InThickness))
+    p.ring=val(InRing)
+    p.power=val(InPower)
+    p.glow=val(InGlow)
+    p.rough=val(InRough)
+    node:SetParamBlock(p)
+    node:AddOutput("dst",image)
+    if node:RunSession(req) then OutImage:Set(req,image) else OutImage:Set(req,nil) end
+end

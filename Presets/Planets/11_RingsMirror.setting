@@ -1,0 +1,48 @@
+{
+    Tools = ordered() {
+        RingsMirror = EmberPlanet {
+            NameSet = true,
+            Inputs = {
+                Type = Input { Value = 3 },
+                Seed = Input { Value = 41 },
+                Radius = Input { Value = 0.169 },
+                Center = Input { Value = { 0.5, 0.674 } },
+                Tilt = Input { Value = 21 },
+                Roll = Input { Value = -14 },
+                SunPhase = Input { Value = 89 },
+                SunAngle = Input { Value = 144 },
+                Sunrise = Input { Value = 0.71 },
+                Flare = Input { Value = 0.39 },
+                SunOffset = Input { Value = 0.014 },
+                Power = Input { Value = 1.46 },
+                Rings = Input { Value = 1 },
+                Inner = Input { Value = 1.33 },
+                Span = Input { Value = 1.54 },
+                RingGlint = Input { Value = 1.32 },
+                Ambient = Input { Value = 0.043 },
+                Atmo = Input { Value = 1.1 },
+                Cyclone = Input { Value = 0.84 },
+                StormLon = Input { Value = 6 },
+                StormLat = Input { Value = -16 },
+                Aurora = Input { Value = 0 },
+                Environment = Input { Value = 5 },
+                GridDensity = Input { Value = 1.32 },
+                SkyPower = Input { Value = 0.135 },
+                GridAngle = Input { Value = 14 },
+                PlaneDepth = Input { Value = 1.37 },
+                FloorAngle = Input { Value = 10 },
+                Reflection = Input { Value = 0.46 },
+                MirrorMode = Input { Value = 1 },
+                Roughness = Input { Value = 0.12 },
+                SkyR = Input { Value = 1 },
+                SkyG = Input { Value = 0.73 },
+                SkyB = Input { Value = 0.36 },
+                Haze = Input { Value = 0.31 },
+                Spin = Input { Value = 0.17 },
+                Rate = Input { Value = 0.46 }
+            },
+            ViewInfo = OperatorInfo { Pos = { 0, 0 } }
+        }
+    },
+    ActiveTool = "RingsMirror"
+}
