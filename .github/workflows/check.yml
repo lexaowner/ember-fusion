@@ -1,0 +1,24 @@
+name: Check Ember Fusion
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Lua
+        run: sudo apt-get update && sudo apt-get install -y lua5.4
+      - name: Check graphs and Inspector reference
+        run: |
+          lua5.4 tests/smoke.lua --controls
+          git diff --exit-code -- docs/controls.md
+      - name: Verify documentation and build the user ZIP
+        run: python3 tools/check.py --package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ember-Fusion-v5
+          path: build/Ember_Fusion_v5.zip
+          if-no-files-found: error
