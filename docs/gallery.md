@@ -1,6 +1,6 @@
 # Галерея · 43 графа Fusion
 
-[Главная](../README.md) · [Установка](install.md) · [Руководство](guide.md) · [Демо](../assets/Ember_v5_Demo.mp4)
+[Главная](../README.md) · [Установка](install.md) · [Руководство](guide.md) · [Трейлер Horizon](../assets/Ember_Horizon.mp4) · [Демо](../assets/Ember_v5_Demo.mp4)
 
 [Start](#start) · [Horizon](#horizon) · [Star](#star) · [Planet](#planet) · [Titles](#titles)
 
@@ -18,6 +18,8 @@
 | [TextCheck](../Presets/TextCheck.setting) | Проверка символов на прозрачном фоне |
 
 ## Horizon
+
+[Как повторить три плана из трейлера](../README.md#ember-horizon)
 
 [![Horizon · превью](../assets/Scenes.jpg)](../assets/Scenes.jpg)
 

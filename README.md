@@ -1,23 +1,18 @@
-![Ember Fusion v5 — инструменты для космических сцен в DaVinci Resolve](assets/cover.jpg)
+<p align="center">
+  <a href="assets/Ember_Horizon.mp4"><img src="assets/horizon-trailer.webp" width="100%" alt="Ember Horizon — пролёт над аккреционным диском"></a>
+</p>
 
 <p align="center">
-  <a href="docs/install.md"><b>Установка</b></a> ·
-  <a href="docs/gallery.md">Галерея</a> ·
-  <a href="docs/guide.md">Руководство</a> ·
-  <a href="docs/controls.md">Inspector</a> ·
-  <a href="docs/troubleshooting.md">Решение проблем</a> ·
+  <a href="assets/Ember_Horizon.mp4"><b>▶ Трейлер Ember Horizon · 0:32</b></a> &nbsp; · &nbsp;
+  <a href="#ember-horizon">Сцены из трейлера</a> &nbsp; · &nbsp;
   <a href="README.en.md">English</a>
 </p>
 
 # Ember Fusion
 
-Соберите пролёт над аккреционным диском, закат на орбите или схему с подписями прямо на странице **Fusion** в DaVinci Resolve. Четыре ноды генерируют изображение по параметрам. Для работы сцен не нужны исходные видео и карты текстур.
+Четыре ноды для космических сцен в **DaVinci Resolve**. Настройте пролёт над чёрной дырой, соберите закат на орбите или подпишите детали планеты прямо в Fusion. Все 43 пресета работают без внешних текстур и видео.
 
-<p align="center">
-  <a href="assets/Ember_v5_Demo.mp4"><img src="assets/showcase.webp" width="640" alt="Солнце, орбитальный рассвет, полярное сияние, шторм и кольца в движении"></a>
-  <br>
-  <a href="assets/Ember_v5_Demo.mp4"><b>Скачать демо</b></a> · 16 секунд · 1280 × 720 · 25 кадров/с
-</p>
+[**Установка**](docs/install.md) · [Галерея](docs/gallery.md) · [Руководство](docs/guide.md) · [Inspector](docs/controls.md) · [Решение проблем](docs/troubleshooting.md)
 
 ## Первый кадр
 
@@ -37,6 +32,24 @@
 
 Ещё [4 стартовые композиции](docs/gallery.md#start) объединяют ноды и помогают проверить установку. Всего в комплекте **43 файла** `.setting`.
 
+## Ember Horizon
+
+В [трейлере](assets/Ember_Horizon.mp4) камера проходит от зеркальной сетки к самому краю диска. Чтобы собрать похожие планы, откройте один из трёх пресетов в Fusion и настройте **Ember Horizon** в Inspector.
+
+| Время | План | С чего начать |
+| --- | --- | --- |
+| 00:03 | Отражение под диском | В [Mirror](Presets/Scenes/05_Mirror.setting) поднимите **Reflection** и меняйте **Plane depth**, чтобы сдвинуть отражение. |
+| 00:14 | Плазма крупным планом | В [Accretion](Presets/Scenes/03_Accretion.setting) увеличьте **Zoom** и наклоните диск с помощью **Roll**. |
+| 00:20 | Тонкое кольцо на фоне звёзд | В [Profile](Presets/Scenes/02_Profile.setting) выберите **Environment → Stars**, задайте **Frame X** и **Frame Y** по 0,5 и плавно поднимайте **Elevation** от 3° до 15°. |
+
+## Звёзды и планеты
+
+<p align="center">
+  <a href="assets/Ember_v5_Demo.mp4"><img src="assets/showcase.webp" width="640" alt="Солнечная корона, орбитальный рассвет, полярное сияние и кольца"></a>
+  <br>
+  <a href="assets/Ember_v5_Demo.mp4"><b>▶ Демо Ember Fusion · 0:16</b></a> · 1280 × 720 · 25 кадров/с
+</p>
+
 ## Что попробовать дальше
 
 - [Поместить планету рядом с Солнцем](Presets/Sun_and_Planet.setting) и изменить размер спутника отдельно от звезды.
@@ -48,6 +61,6 @@
 
 Выход каждой ноды — двумерное изображение. Для Horizon, Star и Planet требуется работающий GPU-рендер Fusion DVIP. Для подписей есть два встроенных начертания с кириллицей. Сцены рассчитаны на 16:9. Масштабы и цвета художественные.
 
-Кадры демо рассчитаны на CPU из кода эффектов. Локальные тесты проверяют графы и параметры. Проверка конкретной версии Resolve и видеокарты описана в [руководстве по тестированию](docs/development.md).
+Кадры 16-секундного демо рассчитаны на CPU из кода эффектов. Локальные тесты проверяют графы и параметры. Проверка конкретной версии Resolve и видеокарты описана в [руководстве по тестированию](docs/development.md).
 
 [Изменения v5](CHANGELOG.md) · [Исходники и тесты](docs/development.md) · [Условия использования шрифта](FONT_LICENSE.txt)

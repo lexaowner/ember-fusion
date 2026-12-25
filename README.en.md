@@ -1,12 +1,18 @@
-![Ember Fusion v5](assets/cover.jpg)
+<p align="center">
+  <a href="assets/Ember_Horizon.mp4"><img src="assets/horizon-trailer.webp" width="100%" alt="Ember Horizon — flying over a black hole’s accretion disk"></a>
+</p>
 
-[Русский](README.md) · [16-second demo](assets/Ember_v5_Demo.mp4) · [Preset gallery](docs/gallery.md) · [Inspector reference](docs/controls.md)
+<p align="center">
+  <a href="assets/Ember_Horizon.mp4"><b>▶ Ember Horizon trailer · 0:32</b></a> &nbsp; · &nbsp;
+  <a href="#ember-horizon">Shot guide</a> &nbsp; · &nbsp;
+  <a href="README.md">Русский</a>
+</p>
 
 # Ember Fusion
 
-Four procedural source tools for the Fusion page in DaVinci Resolve. The sky, surface textures, accretion disk and labels are generated inside the tools. The supplied media is for preview only.
+Four procedural tools for the Fusion page in **DaVinci Resolve**. Fly over a black hole, light a planet at sunset or add an animated callout. All 43 presets work without external footage or texture maps.
 
-![Animated Ember scenes](assets/showcase.webp)
+[**Install**](#install-and-preview) · [Preset gallery](docs/gallery.md) · [Inspector reference](docs/controls.md)
 
 ## Install and preview
 
@@ -32,10 +38,28 @@ Use **Plane and sky → Environment → Transparent** on the upper layer. Connec
 
 For a ten-second loop at 24 fps set **Cycle** to 240 frames and use whole-number speeds for every active motion, including plasma, clouds and aurora. Export frames 0–239. Fractional speeds in some presets are intended for continuous shots.
 
+## Ember Horizon
+
+Use these presets as starting points for shots like the ones in the [trailer](assets/Ember_Horizon.mp4). Open a preset in Fusion and select the Ember Horizon node.
+
+| Time | Shot | Try this in the Inspector |
+| --- | --- | --- |
+| 00:03 | Reflected disk | In [Mirror](Presets/Scenes/05_Mirror.setting), raise **Reflection** and adjust **Plane depth** to move the reflection. |
+| 00:14 | Plasma close-up | In [Accretion](Presets/Scenes/03_Accretion.setting), increase **Zoom** and tilt the disk with **Roll**. |
+| 00:20 | Thin ring against the stars | In [Profile](Presets/Scenes/02_Profile.setting), choose **Environment → Stars**, set **Frame X** and **Frame Y** to 0.5 and animate **Elevation** from 3° to 15°. |
+
+## Stars and planets
+
+<p align="center">
+  <a href="assets/Ember_v5_Demo.mp4"><img src="assets/showcase.webp" width="640" alt="Stellar corona, orbital sunrise, aurora and rings"></a>
+  <br>
+  <a href="assets/Ember_v5_Demo.mp4"><b>▶ Ember Fusion demo · 0:16</b></a> · 1280 × 720 · 25 fps
+</p>
+
 ## Requirements and limits
 
 Horizon, Star and Planet use Fusion DVIP. Start with Preview 1x and Surface roughness 0. Leader includes regular and bold glyphs for Latin and Cyrillic. If a system font fails, switch Typeface to Ember Sans. The tools output 2D images. The visual models are artistic approximations.
 
-The demo uses CPU renders of the effect kernels. The tests exercise Lua with a simulated host. GPU and font behavior in your installation still need a test render. The detailed Russian guide retains the English Inspector names.
+The 16-second demo uses CPU renders of the effect kernels. The tests exercise Lua with a simulated host. GPU and font behavior in your installation still need a test render. The detailed Russian guide retains the English Inspector names.
 
 [All 43 settings](docs/gallery.md) · [Local checks](docs/development.md) · [Embedded font terms](FONT_LICENSE.txt)
